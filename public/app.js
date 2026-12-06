@@ -1,7 +1,9 @@
 'use strict';
 // Imposter: a pass-the-phone / join-by-QR party game. Min 3 players; one secret word, one or more imposters.
 const MIN_PLAYERS = 3, MAX_PLAYERS = 100, MIN_CUSTOM_WORDS = 3;
-const COLORS = ['#0a84ff','#30d158','#ff9f0a','#bf5af2','#ff375f','#64d2ff','#ffd60a','#5e5ce6','#66d4cf','#ff6482','#ac8e68','#a2e04a'];
+const COLORS = ['#fcbd02','#fd5501','#32bbb4','#ffa669','#d7db12','#59c9fd','#c91c99','#71f0b2','#eea311','#ef3337','#d7bdf0','#8d25de','#aff01a','#fb1866','#dc443e','#272571'];   // each player's colour = the background of their avatar
+const NAV = COLORS.length;
+const av = (i, cls = '') => `<img class="av ${cls}" src="avatars/${i % NAV}.webp" alt="">`;
 // Readable text colour (black or white) for a given background, by WCAG contrast.
 const ink = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
   const L = .2126 * r + .7152 * g + .0722 * b; return 1.05 / (L + .05) > (L + .05) / .05 ? '#fff' : '#000'; };
@@ -104,7 +106,7 @@ function home() {
   return `
   <div class="hero"><img class="logo" src="logo.webp" alt="Imposter logo"><h1 class="sr">Imposter</h1><p class="sub">Spot the one who doesn’t know</p></div>
   <div class="card"><div class="row"><h2>Players</h2><button class="sm" data-a="reset-players">Reset</button></div>
-    ${S.players.map((p, i) => `<div class="chip"><span class="dot" style="background:${COLORS[i % 12]};color:${ink(COLORS[i % 12])}">${i + 1}</span>
+    ${S.players.map((p, i) => `<div class="chip">${av(i)}
       <input type="text" value="${esc(p.name)}" data-a="rename" data-i="${i}" maxlength="24">
       <button class="sm danger" data-a="del-player" data-i="${i}" ${n <= MIN_PLAYERS ? 'disabled' : ''}>✕</button></div>`).join('')}
     <button data-a="add-player" ${n >= MAX_PLAYERS ? 'disabled' : ''}>＋ Add player</button></div>
@@ -158,15 +160,15 @@ function pass() {
   <div class="toolbar"><button class="sm" data-a="leave">‹ Leave</button><span class="sub">${game.seen.size} of ${total} revealed</span><span></span></div>
   <div class="bar"><i style="width:${game.seen.size / total * 100}%"></i></div>
   <div><h1>Who’s next?</h1><p class="sub">${done ? 'Everyone has seen their card.' : game.qrShown ? 'Tap your name here, or scan the code on your own phone.' : 'Tap your name to peek at your word.'}</p></div>
-  <div class="group">${S.players.map((p, i) => { const seen = game.seen.has(i), c = COLORS[i % 12];
+  <div class="group">${S.players.map((p, i) => { const seen = game.seen.has(i), c = COLORS[i % NAV];
     return `<button class="prow ${seen ? 'seen' : ''}" data-a="pick" data-i="${i}" ${seen ? 'disabled' : ''}>
-      <span class="badge" style="background:${c};color:${ink(c)}">${i + 1}</span><span class="pname">${esc(p.name)}</span><span class="pst">${seen ? '✓ Done' : 'Tap to peek ›'}</span></button>`; }).join('')}</div>
+      ${av(i, 'badge')}<span class="pname">${esc(p.name)}</span><span class="pst">${seen ? '✓ Done' : 'Tap to peek ›'}</span></button>`; }).join('')}</div>
   <button data-a="show-qr">${game.qrShown ? 'Show QR code again' : 'Show QR code for other phones'}</button>
   <div class="sticky"><button class="primary" style="width:100%" data-a="to-discuss" ${done || game.qrShown ? '' : 'disabled'}>Continue</button>${game.qrShown && !done ? '<p class="sub center" style="margin:8px 0 0">Continue when everyone, on this phone and others, has seen their card.</p>' : ''}</div>`;
 }
 // Full-screen card. The background is the player's own colour for everyone, imposter or not, so the colour never gives the role away.
 function revealHtml({ i, name, isImp, cat, word, showCat, showHint, act, pm }) {
-  const color = COLORS[i % 12], fg = ink(color);
+  const color = COLORS[i % NAV], fg = ink(color);
   const top = showCat ? `<div class="cat-top"><span class="eyebrow">Category</span><div class="hero-cat">${esc(cat.name)}</div></div>` : '';
   const sub = isImp && showHint && !pm ? `<div class="pill">Hint · ${esc(word.hint)}</div>` : '';
   // Picture mode: the same white frame for everyone. Crew see the picture, the imposter sees a question mark.
@@ -174,7 +176,7 @@ function revealHtml({ i, name, isImp, cat, word, showCat, showHint, act, pm }) {
   const frame = pm ? `<div class="pic">${isImp ? QMARK : e ? `<img src="${imgUrl(e)}" alt="${esc(word.word)}">` : ''}</div>` : '';
   return `<div class="reveal" style="--pc:${color};--pcfg:${fg}" data-a="${act}">
       ${top}
-      <div class="who"><span class="dot" style="background:${fg};color:${color}">${i + 1}</span>${esc(name)}</div>
+      <div class="who">${av(i)}${esc(name)}</div>
       <div class="eyebrow">${isImp ? 'Your role' : 'Your word'}</div>
       ${frame}
       <div class="hero-word" style="font-size:${pm ? 30 : heroSize(isImp ? 'You are the imposter' : word.word)}px">${isImp ? 'You are the imposter' : esc(word.word)}</div>
@@ -207,17 +209,17 @@ function join() {
   return `
   <div class="toolbar"><button class="sm" data-a="leave-join">‹ Host my own</button><span class="sub">${p.n.length} players</span><span></span></div>
   <div><h1>Join game</h1><p class="sub">Tap your own name. You can only see your own card.</p></div>
-  <div class="group">${p.n.map((n, i) => { const c = COLORS[i % 12];
-    return `<button class="prow" data-a="claim" data-i="${i}"><span class="badge" style="background:${c};color:${ink(c)}">${i + 1}</span><span class="pname">${esc(n)}</span><span class="pst">That's me ›</span></button>`; }).join('')}</div>`;
+  <div class="group">${p.n.map((n, i) => { const c = COLORS[i % NAV];
+    return `<button class="prow" data-a="claim" data-i="${i}">${av(i, 'badge')}<span class="pname">${esc(n)}</span><span class="pst">That's me ›</span></button>`; }).join('')}</div>`;
 }
 
 function mycard() {
-  const { p, me, g } = view, isImp = g.imposters.has(me), c = COLORS[me % 12];
+  const { p, me, g } = view, isImp = g.imposters.has(me), c = COLORS[me % NAV];
   if (view.open) return revealHtml({ i: me, name: p.n[me], isImp, cat: g.cat, word: g.word, showCat: !!p.c, showHint: !!p.h, act: 'close-card', pm: p.m });
   return `
-  <div class="hero"><span class="dot big-dot" style="background:${c};color:${ink(c)}">${me + 1}</span><h1>${esc(p.n[me])}</h1><p class="sub">Keep your screen to yourself.</p></div>
+  <div class="hero">${av(me, 'big')}<h1>${esc(p.n[me])}</h1><p class="sub">Keep your screen to yourself.</p></div>
   <button class="primary big" data-a="view-card">${view.viewed ? 'See your card again' : 'Tap to see your card'}</button>
-  ${view.viewed ? `<div class="card center starter" style="background:${COLORS[g.starter % 12]};color:${ink(COLORS[g.starter % 12])}"><span class="sub">Starts first</span><h2>${esc(p.n[g.starter])}</h2></div>` : ''}
+  ${view.viewed ? `<div class="card center starter" style="background:${COLORS[g.starter % NAV]};color:${ink(COLORS[g.starter % NAV])}">${av(g.starter, 'med')}<span class="sub">Starts first</span><h2>${esc(p.n[g.starter])}</h2></div>` : ''}
   <div class="grow"></div>
   ${view.viewed ? '<button data-a="reveal-imp">Reveal the imposter…</button>' : ''}
   <button class="sm" data-a="switch-name">Wrong name?</button>`;
@@ -228,7 +230,7 @@ const resultPic = (cat, word, pm) => { const e = pm && imgOf(cat.id, word.id); r
 const revealBody = (names, idxs, cat, word, pm) => {
   const many = idxs.length > 1;
   const imps = idxs.length ? `<div class="r-label">${many ? 'The imposters were' : 'The imposter was'}</div>
-    <div class="r-imps">${idxs.map(i => `<div class="r-imp" style="background:${COLORS[i % 12]};color:${ink(COLORS[i % 12])}"><strong>${esc(names[i])}</strong></div>`).join('')}</div>`
+    <div class="r-imps">${idxs.map(i => `<div class="r-imp" style="background:${COLORS[i % NAV]};color:${ink(COLORS[i % NAV])}">${av(i, 'big')}<strong>${esc(names[i])}</strong></div>`).join('')}</div>`
     : '<div class="card center"><h2>No imposter this round</h2></div>';
   return `${imps}
   <div class="r-word card center"><span class="sub">The word was</span>${resultPic(cat, word, pm)}<div class="r-w">${esc(word.word)}</div><span class="r-cat">${esc(cat.name)}</span></div>`;
@@ -259,7 +261,7 @@ function discuss() {
   const s = S.players[game.starter];
   return `
   <div class="hero"><h1>Discussion time</h1></div>
-  <div class="card center starter" style="background:${COLORS[game.starter % 12]};color:${ink(COLORS[game.starter % 12])}"><span class="sub">Starts first</span><h2>${esc(s.name)}</h2></div>
+  <div class="card center starter" style="background:${COLORS[game.starter % NAV]};color:${ink(COLORS[game.starter % NAV])}">${av(game.starter, 'med')}<span class="sub">Starts first</span><h2>${esc(s.name)}</h2></div>
   <div class="card"><ol class="ol"><li>Take turns around the circle. Each person says one clue word about the secret word.</li><li>Go around once or twice more.</li><li>Debate, vote, then reveal the imposter.</li></ol></div>
   <div class="grow"></div>
   <button class="primary" data-a="result">Reveal the imposter${game.imposters.size > 1 ? 's' : ''}</button>`;

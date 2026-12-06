@@ -93,3 +93,12 @@ button.icon{padding:10px;border-radius:10px;display:grid;place-items:center}
 /* QR screen: keep everything on one page */
 .qr{width:min(100%,320px,34vh);width:min(100%,320px,34dvh)}
 .sticky.tight{padding-top:8px}
+
+/* player avatars */
+img.av{width:36px;height:36px;border-radius:50%;flex:none;object-fit:cover;display:block;background:#222}
+img.av.badge{width:40px;height:40px}
+img.av.med{width:84px;height:84px;margin:0 auto 2px}
+img.av.big{width:84px;height:84px;margin:0 auto 10px}
+.reveal .who img.av{width:34px;height:34px;box-shadow:0 0 0 2px color-mix(in srgb,var(--pcfg) 30%,transparent)}
+.r-imp{flex-direction:column;gap:6px}
+.r-imp img.av.big{margin:0;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 30%,transparent)}
