@@ -115,7 +115,7 @@ function home() {
   <div class="card"><div class="row"><h2>Categories</h2><button class="sm" data-a="cats">${many} selected ›</button></div>
     <label class="row"><span>Show the category</span><input class="switch" type="checkbox" data-a="t-cat" ${S.showCategory ? 'checked' : ''}></label>
     <label class="row"><span>Give the imposter a hint</span><input class="switch" type="checkbox" data-a="t-hint" ${S.showHint ? 'checked' : ''}></label>
-    <label class="row"><span>Picture mode<small class="sub" style="display:block">For kids who can’t read. Shows a picture, only uses items that have one.</small></span><input class="switch" type="checkbox" data-a="t-pic" ${S.pictureMode ? 'checked' : ''} ${pics ? '' : 'disabled'}></label>
+    <label class="row"><span>Picture mode<small class="sub" style="display:block">Show a picture of the word for early readers</small></span><input class="switch" type="checkbox" data-a="t-pic" ${S.pictureMode ? 'checked' : ''} ${pics ? '' : 'disabled'}></label>
     <label class="row"><span>Haptic feedback</span><input class="switch" type="checkbox" data-a="t-hap" ${S.haptics ? 'checked' : ''}></label></div>
   <div class="sticky"><button class="primary" style="width:100%" data-a="start" ${ok ? '' : 'disabled'}>Start</button>${S.pictureMode && !ok ? '<p class="sub center" style="margin:8px 0 0">Pick at least one category that has pictures.</p>' : ''}</div>
   ${pics ? '<button class="link" data-a="credits">Picture credits</button>' : ''}`;
