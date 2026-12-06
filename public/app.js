@@ -273,11 +273,25 @@ function result() {
   <button class="primary" data-a="again">Play again</button><button data-a="home">Back to home</button>`;
 }
 
+// Scale each imposter name so it fills nearly the full width of its card (one line, wrapping only when very long).
+function fitNames() {
+  document.querySelectorAll('.r-imp strong').forEach(el => {
+    const box = el.parentElement, avail = box.clientWidth - 36;
+    if (avail <= 0) return;
+    el.style.whiteSpace = 'nowrap'; el.style.fontSize = '100px';
+    const fit = Math.floor(100 * avail / el.scrollWidth * 0.97);
+    const size = Math.max(22, Math.min(96, fit));
+    el.style.fontSize = size + 'px';
+    el.style.whiteSpace = size === 22 && fit < 22 ? 'normal' : 'nowrap';
+  });
+}
+
 function render() {
   const v = view.name;
   $app.innerHTML = v === 'home' ? home() : v === 'cats' ? cats(view.q) : v === 'editor' ? editor()
     : v === 'pass' ? pass() : v === 'discuss' ? discuss()
     : v === 'credits' ? credits() : v === 'share' ? share() : v === 'join' ? join() : v === 'mycard' ? mycard() : v === 'jresult' ? jresult() : v === 'mismatch' ? mismatch() : result();
+  fitNames();
   if (view.focus) { const el = document.getElementById(view.focus); el && el.focus(); view.focus = null; }
 }
 

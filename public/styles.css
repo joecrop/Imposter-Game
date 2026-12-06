@@ -84,7 +84,7 @@ button.icon{padding:10px;border-radius:10px;display:grid;place-items:center}
 .r-label{text-align:center;color:var(--muted);font-size:15px;margin-bottom:-6px}
 .r-imps{display:flex;flex-direction:column;gap:10px}
 .r-imp{border-radius:20px;padding:22px 18px;display:flex;align-items:center;justify-content:center;gap:12px;text-align:center}
-.r-imp strong{font-size:34px;line-height:1.1;letter-spacing:-.02em;word-break:break-word}
+.r-imp strong{font-size:34px;line-height:1.1;letter-spacing:-.02em;word-break:break-word;max-width:100%}
 .r-q{font-size:30px;font-weight:800;opacity:.55}
 .r-word{gap:10px;padding:20px 16px}
 .r-w{font-size:34px;font-weight:700;line-height:1.1;letter-spacing:-.02em;word-break:break-word}
