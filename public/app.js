@@ -219,7 +219,8 @@ function mycard() {
   return `
   <div class="hero">${av(me, 'big')}<h1>${esc(p.n[me])}</h1><p class="sub">Keep your screen to yourself.</p></div>
   <button class="primary big" data-a="view-card">${view.viewed ? 'See your card again' : 'Tap to see your card'}</button>
-  ${view.viewed ? `<div class="card center starter" style="background:${COLORS[g.starter % NAV]};color:${ink(COLORS[g.starter % NAV])}"><span class="sub">Starts first</span><div class="st-row">${av(g.starter, 'side')}<strong>${esc(p.n[g.starter])}</strong></div></div>` : ''}
+  ${view.viewed ? `<p class="sub center starts-label">Starts first</p>
+  <div class="card center starter" style="background:${COLORS[g.starter % NAV]};color:${ink(COLORS[g.starter % NAV])}"><div class="st-row">${av(g.starter, 'side')}<strong>${esc(p.n[g.starter])}</strong></div></div>` : ''}
   <div class="grow"></div>
   ${view.viewed ? '<button data-a="reveal-imp">Reveal the imposter…</button>' : ''}
   <button class="sm" data-a="switch-name">Wrong name?</button>`;
@@ -261,7 +262,8 @@ function discuss() {
   const s = S.players[game.starter];
   return `
   <div class="hero"><h1>Discussion time</h1></div>
-  <div class="card center starter" style="background:${COLORS[game.starter % NAV]};color:${ink(COLORS[game.starter % NAV])}"><span class="sub">Starts first</span><div class="st-row">${av(game.starter, 'side')}<strong>${esc(s.name)}</strong></div></div>
+  <p class="sub center starts-label">Starts first</p>
+  <div class="card center starter" style="background:${COLORS[game.starter % NAV]};color:${ink(COLORS[game.starter % NAV])}"><div class="st-row">${av(game.starter, 'side')}<strong>${esc(s.name)}</strong></div></div>
   <div class="card"><ol class="ol"><li>Take turns around the circle. Each person says one clue word about the secret word.</li><li>Go around once or twice more.</li><li>Debate, vote, then reveal the imposter.</li></ol></div>
   <div class="grow"></div>
   <button class="primary" data-a="result">Reveal the imposter${game.imposters.size > 1 ? 's' : ''}</button>`;

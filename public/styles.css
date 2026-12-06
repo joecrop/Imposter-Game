@@ -111,3 +111,4 @@ img.av.big{width:84px;height:84px;margin:0 auto 10px}
 img.av.side{position:absolute;left:0;top:50%;transform:translateY(-50%);width:64px;height:64px;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 25%,transparent)}
 .r-imp img.av.side{left:14px}
 .card.starter{gap:6px}
+.starts-label{margin-bottom:-8px;font-size:16px}
