@@ -1,7 +1,7 @@
 'use strict';
 // Imposter: a pass-the-phone / join-by-QR party game. Min 3 players; one secret word, one or more imposters.
 const MIN_PLAYERS = 3, MAX_PLAYERS = 100, MIN_CUSTOM_WORDS = 3;
-const COLORS = ['#fcbd02','#fd5501','#32bbb4','#ffa669','#d7db12','#59c9fd','#c91c99','#71f0b2','#eea311','#ef3337','#d7bdf0','#8d25de','#aff01a','#fb1866','#dc443e','#272571','#385029'];   // each player's colour = the background of their avatar
+const COLORS = ['#fcbd02','#fd5501','#32bbb4','#ffa669','#d7db12','#59c9fd','#c91c99','#71f0b2','#b7ccff','#ef3337','#d7bdf0','#8d25de','#aff01a','#fb1866','#d77a85','#272571','#385029'];   // each player's colour = the background of their avatar
 const NAV = COLORS.length;
 const av = (i, cls = '') => `<img class="av ${cls}" src="avatars/${i % NAV}.webp" alt="">`;
 // Readable text colour (black or white) for a given background, by WCAG contrast.
