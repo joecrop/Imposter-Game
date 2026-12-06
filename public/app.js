@@ -278,11 +278,11 @@ function result() {
 // Scale each imposter name so it fills nearly the full width of its card (one line, wrapping only when very long).
 function fitNames() {
   document.querySelectorAll('.r-imp strong').forEach(el => {
-    const box = el.parentElement, avail = box.clientWidth - 36;
+    const box = el.parentElement, img = box.querySelector('img'), avail = box.clientWidth - 36 - (img ? img.offsetWidth + 14 : 0);
     if (avail <= 0) return;
     el.style.whiteSpace = 'nowrap'; el.style.fontSize = '100px';
     const fit = Math.floor(100 * avail / el.scrollWidth * 0.97);
-    const size = Math.max(22, Math.min(96, fit));
+    const size = Math.max(22, Math.min(72, fit));
     el.style.fontSize = size + 'px';
     el.style.whiteSpace = size === 22 && fit < 22 ? 'normal' : 'nowrap';
   });
