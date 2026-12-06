@@ -1,0 +1,317 @@
+'use strict';
+// Imposter: a pass-the-phone / join-by-QR party game. Min 3 players; one secret word, one or more imposters.
+const MIN_PLAYERS = 3, MAX_PLAYERS = 100, MIN_CUSTOM_WORDS = 3;
+const COLORS = ['#0a84ff','#30d158','#ff9f0a','#bf5af2','#ff375f','#64d2ff','#ffd60a','#5e5ce6','#66d4cf','#ff6482','#ac8e68','#a2e04a'];
+// Readable text colour (black or white) for a given background, by WCAG contrast.
+const ink = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+  const L = .2126 * r + .7152 * g + .0722 * b; return 1.05 / (L + .05) > (L + .05) / .05 ? '#fff' : '#000'; };
+const KEY = 'imposter-pwa-v1';
+const $app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd = n => Math.floor(Math.random() * n);
+const buzz = ms => { if (S.haptics && navigator.vibrate) navigator.vibrate(ms); };
+
+let CATS = [];
+const defaults = () => ({
+  players: ['Player 1','Player 2','Player 3'].map((name, i) => ({ id: i + 1, name })), nextId: 4,
+  imposters: 1, selected: null, custom: [],   // null = select all categories once loaded
+  showCategory: true, showHint: true, cannotGoFirst: false, haptics: true,
+});
+let S = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY) || '{}'));
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const allCats = () => [...CATS, ...S.custom];
+const maxImposters = () => Math.max(1, Math.floor((S.players.length - 1) / 2));
+
+let view = { name: 'home' };   // home | cats | editor | pass | discuss | result
+let game = null;
+
+function go(v) { view = v; render(); window.scrollTo(0, 0); }
+
+// ---- Deterministic deal: every phone runs this on the same shared payload and gets the same result. ----
+const xmur3 = str => { let h = 1779033703 ^ str.length; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
+  return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return (h ^= h >>> 16) >>> 0; }; };
+const mulberry32 = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const totalWords = () => CATS.reduce((n, c) => n + c.words.length, 0);
+const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+function makePayload() {
+  const sel = new Set(S.selected), k = CATS.map((c, i) => sel.has(c.id) ? i : -1).filter(i => i >= 0);
+  const x = S.custom.filter(c => sel.has(c.id) && c.words.length).map(c => ({ n: c.name, w: c.words.map(w => [w.word, w.hint || '']) }));
+  const seed = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => ALPHA[b % 32]).join('');
+  return { v: 1, s: seed, n: S.players.map((p, i) => p.name.trim() || `Player ${i + 1}`), i: Math.min(S.imposters, maxImposters()),
+    c: +S.showCategory, h: +S.showHint, f: +S.cannotGoFirst, k: k.length === CATS.length ? null : k, x, d: totalWords() };
+}
+function dealGame(p) {
+  const rand = mulberry32(xmur3(p.s)());
+  const built = (p.k ?? CATS.map((_, i) => i)).map(i => CATS[i]).filter(Boolean);
+  const custom = (p.x || []).map((c, j) => ({ id: 'x' + j, name: c.n, words: c.w.map(([word, hint]) => ({ id: word, word, hint })) }));
+  const pool = [...built, ...custom].filter(c => c.words.length);
+  const cat = pool[Math.floor(rand() * pool.length)], word = cat.words[Math.floor(rand() * cat.words.length)];
+  const n = p.n.length, idx = [...Array(n).keys()];
+  for (let j = n - 1; j > 0; j--) { const r = Math.floor(rand() * (j + 1)); [idx[j], idx[r]] = [idx[r], idx[j]]; }
+  const imposters = new Set(idx.slice(0, p.i));
+  const all = [...Array(n).keys()], eligible = p.f && imposters.size < n ? all.filter(j => !imposters.has(j)) : all;
+  return { cat, word, imposters, starter: eligible[Math.floor(rand() * eligible.length)] };
+}
+const enc = o => { let s = ''; new TextEncoder().encode(JSON.stringify(o)).forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const dec = t => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
+const gameLink = p => location.href.split('#')[0] + '#j=' + enc(p);
+function qrSvg(text) {
+  const q = qrcode(0, 'L'); q.addData(text); q.make();
+  const n = q.getModuleCount(), m = 4; let d = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + m} ${r + m}h1v1h-1z`;
+  return `<svg viewBox="0 0 ${n + 2 * m} ${n + 2 * m}" role="img" aria-label="QR code to join the game" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
+const claimKey = p => 'imposter-claim-' + p.s;
+
+function startGame() {   // one game; players reveal on this phone, on their own phone via QR, or both
+  const p = makePayload(), g = dealGame(p);
+  game = { ...g, p, seen: new Set(), open: null, qrShown: false };
+  go({ name: 'pass' });
+}
+
+function enterJoin(p) {
+  if (p.v !== 1 || p.d !== totalWords()) return go({ name: 'mismatch' });
+  const c = localStorage.getItem(claimKey(p));
+  if (c !== null && p.n[+c] !== undefined) return go({ name: 'mycard', p, me: +c, g: dealGame(p), open: false, viewed: false });
+  go({ name: 'join', p });
+}
+function openFromHash() {
+  const m = location.hash.match(/^#j=([\w-]+)$/); if (!m) return false;
+  try { enterJoin(dec(m[1])); return true; } catch { return false; }
+}
+
+function home() {
+  const n = S.players.length, many = S.selected.length;
+  return `
+  <div class="hero"><img src="logo.svg" alt=""><h1>Imposter</h1><p class="sub">Spot the one who doesn’t know</p></div>
+  <div class="card"><div class="row"><h2>Players</h2><button class="sm" data-a="reset-players">Reset</button></div>
+    ${S.players.map((p, i) => `<div class="chip"><span class="dot" style="background:${COLORS[i % 12]};color:${ink(COLORS[i % 12])}">${i + 1}</span>
+      <input type="text" value="${esc(p.name)}" data-a="rename" data-i="${i}" maxlength="24">
+      <button class="sm danger" data-a="del-player" data-i="${i}" ${n <= MIN_PLAYERS ? 'disabled' : ''}>✕</button></div>`).join('')}
+    <button data-a="add-player" ${n >= MAX_PLAYERS ? 'disabled' : ''}>＋ Add player</button></div>
+  <div class="card"><div class="row"><h2>Imposters</h2><div class="stepper">
+    <button data-a="imp-" ${S.imposters <= 1 ? 'disabled' : ''}>−</button><b>${Math.min(S.imposters, maxImposters())}</b>
+    <button data-a="imp+" ${S.imposters >= maxImposters() ? 'disabled' : ''}>＋</button></div></div>
+    <label class="row"><span>Imposter never starts</span><input class="switch" type="checkbox" data-a="t-first" ${S.cannotGoFirst ? 'checked' : ''}></label></div>
+  <div class="card"><div class="row"><h2>Categories</h2><button class="sm" data-a="cats">${many} selected ›</button></div>
+    <label class="row"><span>Show the category</span><input class="switch" type="checkbox" data-a="t-cat" ${S.showCategory ? 'checked' : ''}></label>
+    <label class="row"><span>Give the imposter a hint</span><input class="switch" type="checkbox" data-a="t-hint" ${S.showHint ? 'checked' : ''}></label>
+    <label class="row"><span>Haptic feedback</span><input class="switch" type="checkbox" data-a="t-hap" ${S.haptics ? 'checked' : ''}></label></div>
+  <div class="sticky"><button class="primary" style="width:100%" data-a="start" ${many ? '' : 'disabled'}>Start</button></div>`;
+}
+
+function cats(q = '') {
+  const list = allCats().filter(c => c.name.toLowerCase().includes(q.toLowerCase()));
+  return `
+  <div class="toolbar"><button class="sm" data-a="home">‹ Back</button><h2>Categories</h2><button class="sm" data-a="new-cat">＋</button></div>
+  <input type="text" id="q" placeholder="Search categories" value="${esc(q)}">
+  <div class="row"><span class="sub">${S.selected.length} selected</span>
+    <span><button class="sm" data-a="sel-all">Select all</button> <button class="sm" data-a="sel-none">Deselect all</button></span></div>
+  <div class="grid">${list.map(c => `<button class="cat ${S.selected.includes(c.id) ? 'on' : ''}" data-a="tog" data-id="${esc(c.id)}">
+    <span>${esc(c.name)}<small>${c.words.length} words${c.custom ? ' · custom' : ''}</small></span></button>`).join('')}</div>`;
+}
+
+function editor() {
+  const c = view.cat;
+  return `
+  <div class="toolbar"><button class="sm" data-a="cats">‹ Back</button><h2>${c.isNew ? 'Create' : 'Edit'} category</h2><span></span></div>
+  <input type="text" id="cname" placeholder="Category name, e.g. Colors" value="${esc(c.name)}">
+  <div class="card"><h2>Words</h2>
+    ${c.words.map((w, i) => `<div class="chip"><span class="grow">${esc(w.word)}${w.hint ? ` <small class="sub">· ${esc(w.hint)}</small>` : ''}</span>
+      <button class="sm danger" data-a="del-word" data-i="${i}">✕</button></div>`).join('')}
+    <input type="text" id="nw" placeholder="Add word…"><input type="text" id="nh" placeholder="Hint (optional)">
+    <button data-a="add-word">Add</button></div>
+  <p class="sub">${c.words.length < MIN_CUSTOM_WORDS ? `Add at least ${MIN_CUSTOM_WORDS} words to create a category.` : ''}</p>
+  <div class="row">${c.isNew ? '' : '<button class="danger" data-a="del-cat">Delete</button>'}
+    <button class="primary grow" data-a="save-cat" ${c.words.length >= MIN_CUSTOM_WORDS && c.name.trim() ? '' : 'disabled'}>Save</button></div>`;
+}
+
+function pass() {
+  const total = S.players.length;
+  if (game.open !== null) {
+    const i = game.open;
+    return revealHtml({ i, name: S.players[i].name, isImp: game.imposters.has(i), cat: game.cat, word: game.word, showCat: S.showCategory, showHint: S.showHint, act: 'dismiss' });
+  }
+  const done = game.seen.size === total;
+  return `
+  <div class="toolbar"><button class="sm" data-a="leave">‹ Leave</button><span class="sub">${game.seen.size} of ${total} revealed</span><span></span></div>
+  <div class="bar"><i style="width:${game.seen.size / total * 100}%"></i></div>
+  <div><h1>Who’s next?</h1><p class="sub">${done ? 'Everyone has seen their card.' : game.qrShown ? 'Tap your name here, or scan the code on your own phone.' : 'Tap your name to peek at your word.'}</p></div>
+  <div class="group">${S.players.map((p, i) => { const seen = game.seen.has(i), c = COLORS[i % 12];
+    return `<button class="prow ${seen ? 'seen' : ''}" data-a="pick" data-i="${i}" ${seen ? 'disabled' : ''}>
+      <span class="badge" style="background:${c};color:${ink(c)}">${i + 1}</span><span class="pname">${esc(p.name)}</span><span class="pst">${seen ? '✓ Done' : 'Tap to peek ›'}</span></button>`; }).join('')}</div>
+  <button data-a="show-qr">${game.qrShown ? 'Show QR code again' : 'Show QR code for other phones'}</button>
+  <div class="sticky"><button class="primary" style="width:100%" data-a="to-discuss" ${done || game.qrShown ? '' : 'disabled'}>Continue</button>${game.qrShown && !done ? '<p class="sub center" style="margin:8px 0 0">Continue when everyone, on this phone and others, has seen their card.</p>' : ''}</div>`;
+}
+// Full-screen card. The background is the player's own colour for everyone, imposter or not, so the colour never gives the role away.
+function revealHtml({ i, name, isImp, cat, word, showCat, showHint, act }) {
+  const color = COLORS[i % 12], fg = ink(color);
+  const top = showCat ? `<div class="cat-top"><span class="eyebrow">Category</span><div class="hero-cat">${esc(cat.name)}</div></div>` : '';
+  const sub = isImp && showHint ? `<div class="pill">Hint · ${esc(word.hint)}</div>` : '';
+  return `<div class="reveal" style="--pc:${color};--pcfg:${fg}" data-a="${act}">
+      ${top}
+      <div class="who"><span class="dot" style="background:${fg};color:${color}">${i + 1}</span>${esc(name)}</div>
+      <div class="eyebrow">${isImp ? 'Your role' : 'Your word'}</div>
+      <div class="hero-word" style="font-size:${heroSize(isImp ? 'You are the imposter' : word.word)}px">${isImp ? 'You are the imposter' : esc(word.word)}</div>
+      <div class="subline">${isImp ? 'Keep it secret.' : 'Memorize it.'}</div>
+      ${sub}
+      <div class="dismiss">Tap to dismiss</div></div>`;
+}
+const heroSize = t => { const n = String(t).length; return n > 22 ? 34 : n > 14 ? 38 : n > 9 ? 50 : 66; };
+
+function share() {
+  const { p, link } = view;
+  let qr = ''; try { qr = qrSvg(link); } catch { qr = '<p class="sub center">Too many custom words for a QR code. Use the link instead.</p>'; }
+  const msg = `Join my Imposter game: ${link}`;
+  const local = /^(localhost|127\.|\[::1\])/.test(location.hostname);
+  return `
+  <div class="toolbar"><button class="sm" data-a="back-pass">‹ Back</button><h2>Join on your own phone</h2><span></span></div>
+  <div class="qr">${qr}</div>
+  <p class="sub center">${p.n.length} players. Each person scans this with their camera, or opens the link from a text, then taps their own name. Players can mix: some use this phone, some use their own.</p>
+  ${local ? '<p class="sub center imp">You are on localhost, so other phones cannot open this link. Open the app from its hosted address to share it.</p>' : ''}
+  <a class="btn primary" href="sms:?&body=${encodeURIComponent(msg)}">Send via text</a>
+  ${navigator.share ? '<button data-a="native-share">Share…</button>' : ''}
+  <div class="card"><input type="text" readonly id="lnk" value="${esc(link)}" onfocus="this.select()" aria-label="Game link"><button data-a="copy-link">${view.copied ? 'Copied ✓' : 'Copy link'}</button></div>
+  <div class="sticky"><button class="primary" style="width:100%" data-a="back-pass">Back to game</button></div>`;
+}
+
+function join() {
+  const { p } = view;
+  return `
+  <div class="toolbar"><button class="sm" data-a="leave-join">‹ Host my own</button><span class="sub">${p.n.length} players</span><span></span></div>
+  <div><h1>Join game</h1><p class="sub">Tap your own name. You can only see your own card.</p></div>
+  <div class="group">${p.n.map((n, i) => { const c = COLORS[i % 12];
+    return `<button class="prow" data-a="claim" data-i="${i}"><span class="badge" style="background:${c};color:${ink(c)}">${i + 1}</span><span class="pname">${esc(n)}</span><span class="pst">That's me ›</span></button>`; }).join('')}</div>`;
+}
+
+function mycard() {
+  const { p, me, g } = view, isImp = g.imposters.has(me), c = COLORS[me % 12];
+  if (view.open) return revealHtml({ i: me, name: p.n[me], isImp, cat: g.cat, word: g.word, showCat: !!p.c, showHint: !!p.h, act: 'close-card' });
+  return `
+  <div class="hero"><span class="dot big-dot" style="background:${c};color:${ink(c)}">${me + 1}</span><h1>${esc(p.n[me])}</h1><p class="sub">Keep your screen to yourself.</p></div>
+  <button class="primary big" data-a="view-card">${view.viewed ? 'See your card again' : 'Tap to see your card'}</button>
+  ${view.viewed ? `<div class="card center"><span class="sub">Starts first</span><h2>${esc(p.n[g.starter])}</h2></div>` : ''}
+  <div class="grow"></div>
+  ${view.viewed ? '<button data-a="reveal-imp">Reveal the imposter…</button>' : ''}
+  <button class="sm" data-a="switch-name">Wrong name?</button>`;
+}
+
+function jresult() {
+  const { p, g } = view, imps = [...g.imposters].map(i => p.n[i]);
+  return `
+  <div class="hero"><img src="logo.svg" alt=""><h1>The reveal</h1></div>
+  <div class="card center"><span class="sub">${imps.length > 1 ? 'Imposters' : 'Imposter'}</span><h2 class="imp">${imps.map(esc).join(', ')}</h2>
+    <span class="sub">The word was</span><h2>${esc(g.word.word)}</h2><span class="sub">${esc(g.cat.name)}</span></div>
+  <div class="grow"></div><button class="primary" data-a="leave-join">Back to home</button><button data-a="back-card">Back to my card</button>`;
+}
+
+function mismatch() {
+  return `<div class="hero"><h1>Update needed</h1><p class="sub">This game was made with a different version of Imposter. Reload the app to get the latest version, then open the link again.</p></div><button class="primary" data-a="reload">Reload</button>`;
+}
+
+
+function discuss() {
+  const s = S.players[game.starter];
+  return `
+  <div class="hero"><h1>Discussion time</h1></div>
+  <div class="card center"><span class="sub">Starts first</span><h2>${esc(s.name)}</h2></div>
+  <div class="card"><ol class="ol"><li>Take turns around the circle. Each person says one clue word about the secret word.</li><li>Go around once or twice more.</li><li>Debate, vote, then reveal the imposter.</li></ol></div>
+  <div class="grow"></div>
+  <button class="primary" data-a="result">Reveal the imposter${game.imposters.size > 1 ? 's' : ''}</button>`;
+}
+
+function result() {
+  const imps = [...game.imposters].map(i => S.players[i].name);
+  return `
+  <div class="hero"><img src="logo.svg" alt=""><h1>The reveal</h1></div>
+  <div class="card center"><span class="sub">${imps.length > 1 ? 'Imposters' : 'Imposter'}</span>
+    <h2 class="imp">${imps.length ? imps.map(esc).join(', ') : 'No imposter this round.'}</h2>
+    <span class="sub">The word was</span><h2>${esc(game.word.word)}</h2><span class="sub">${esc(game.cat.name)}</span></div>
+  <div class="grow"></div>
+  <button class="primary" data-a="again">Play again</button><button data-a="home">Back to home</button>`;
+}
+
+function render() {
+  const v = view.name;
+  $app.innerHTML = v === 'home' ? home() : v === 'cats' ? cats(view.q) : v === 'editor' ? editor()
+    : v === 'pass' ? pass() : v === 'discuss' ? discuss()
+    : v === 'share' ? share() : v === 'join' ? join() : v === 'mycard' ? mycard() : v === 'jresult' ? jresult() : v === 'mismatch' ? mismatch() : result();
+  if (view.focus) { const el = document.getElementById(view.focus); el && el.focus(); view.focus = null; }
+}
+
+function modal(msg, ok, cb) {
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="card"><h2>${esc(msg)}</h2><div class="row"><button data-m="no">Cancel</button><button class="primary" data-m="yes">${ok}</button></div></div>`;
+  m.onclick = e => { const b = e.target.dataset.m; if (b) { m.remove(); if (b === 'yes') cb(); } };
+  document.body.appendChild(m);
+}
+
+$app.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.a === 'rename') { S.players[+t.dataset.i].name = t.value; save(); }
+  else if (t.id === 'q') { view.q = t.value; render(); const q = document.getElementById('q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
+  else if (t.id === 'cname') { view.cat.name = t.value; const b = document.querySelector('[data-a=save-cat]'); if (b) b.disabled = !(view.cat.words.length >= MIN_CUSTOM_WORDS && t.value.trim()); }
+});
+
+$app.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]'); if (!el || el.tagName === 'INPUT' && el.type === 'text') return;
+  const a = el.dataset.a, i = +el.dataset.i;
+  switch (a) {
+    case 'add-player': S.players.push({ id: S.nextId++, name: `Player ${S.players.length + 1}` }); break;
+    case 'del-player': S.players.splice(i, 1); S.imposters = Math.min(S.imposters, maxImposters()); break;
+    case 'reset-players': return modal('This will reset all players. Are you sure?', 'Reset', () => { const d = defaults(); S.players = d.players; S.nextId = d.nextId; S.imposters = 1; save(); render(); });
+    case 'imp-': S.imposters = Math.max(1, S.imposters - 1); break;
+    case 'imp+': S.imposters = Math.min(maxImposters(), S.imposters + 1); break;
+    case 't-first': S.cannotGoFirst = el.checked; break;
+    case 't-cat': S.showCategory = el.checked; break;
+    case 't-hint': S.showHint = el.checked; break;
+    case 't-hap': S.haptics = el.checked; break;
+    case 'start': save(); return startGame();
+    case 'cats': return go({ name: 'cats', q: '' });
+    case 'home': save(); return go({ name: 'home' });
+    case 'tog': { const id = el.dataset.id, k = S.selected.indexOf(id); k < 0 ? S.selected.push(id) : S.selected.splice(k, 1); save(); return render(); }
+    case 'sel-all': S.selected = allCats().map(c => c.id); break;
+    case 'sel-none': S.selected = []; break;
+    case 'new-cat': return go({ name: 'editor', cat: { isNew: true, id: 'custom_' + Date.now(), name: '', words: [], custom: true } });
+    case 'add-word': { const w = document.getElementById('nw').value.trim(); if (!w) return;
+      view.cat.words.push({ id: w, word: w, hint: document.getElementById('nh').value.trim() }); return go({ ...view, focus: 'nw' }); }
+    case 'del-word': view.cat.words.splice(i, 1); return render();
+    case 'save-cat': { const c = view.cat; c.name = c.name.trim(); delete c.isNew;
+      const k = S.custom.findIndex(x => x.id === c.id); k < 0 ? S.custom.push(c) : (S.custom[k] = c);
+      if (!S.selected.includes(c.id)) S.selected.push(c.id); save(); return go({ name: 'cats', q: '' }); }
+    case 'del-cat': return modal('Delete this category?', 'Delete', () => { S.custom = S.custom.filter(x => x.id !== view.cat.id); S.selected = S.selected.filter(x => x !== view.cat.id); save(); go({ name: 'cats', q: '' }); });
+    case 'pick': buzz(20); game.open = i; return render();
+    case 'dismiss': buzz(15); game.seen.add(game.open); game.open = null; return render();
+    case 'to-discuss': return go({ name: 'discuss' });
+    case 'leave': return modal('If you leave now, the round will be interrupted.', 'Leave', () => go({ name: 'home' }));
+    case 'result': buzz([30, 40, 30]); return go({ name: 'result' });
+    case 'again': return startGame();
+    case 'show-qr': game.qrShown = true; return go({ name: 'share', p: game.p, link: gameLink(game.p), copied: false });
+    case 'back-pass': return go({ name: 'pass' });
+    case 'native-share': navigator.share({ title: 'Imposter', text: 'Join my Imposter game', url: view.link }).catch(() => {}); return;
+    case 'copy-link': navigator.clipboard.writeText(view.link).then(() => { view.copied = true; render(); }, () => { const l = document.getElementById('lnk'); l.focus(); l.select(); }); return;
+    case 'claim': { const p = view.p; return modal(`Join as ${p.n[i]}?`, 'Join', () => { localStorage.setItem(claimKey(p), i); enterJoin(p); }); }
+    case 'view-card': buzz(20); view.open = true; view.viewed = true; return render();
+    case 'close-card': buzz(15); view.open = false; return render();
+    case 'switch-name': { const p = view.p; return modal('Switching shows another player’s card. Only do this if you picked the wrong name.', 'Switch', () => { localStorage.removeItem(claimKey(p)); go({ name: 'join', p }); }); }
+    case 'reveal-imp': return modal('Only reveal once the discussion is over.', 'Reveal', () => { buzz([30, 40, 30]); go({ ...view, name: 'jresult' }); });
+    case 'back-card': return go({ ...view, name: 'mycard' });
+    case 'leave-join': history.replaceState(null, '', location.pathname + location.search); return go({ name: 'home' });
+    case 'reload': return location.reload();
+  }
+  save(); render();
+});
+
+// Custom-category editing from the list: long-press / double-click a custom category to edit it.
+$app.addEventListener('dblclick', e => {
+  const el = e.target.closest('[data-a=tog]'); if (!el) return;
+  const c = S.custom.find(x => x.id === el.dataset.id);
+  if (c) go({ name: 'editor', cat: JSON.parse(JSON.stringify(c)) });
+});
+
+fetch('categories.json').then(r => r.json()).then(d => { CATS = d;
+  S.selected = S.selected ? S.selected.filter(id => allCats().some(c => c.id === id)) : allCats().map(c => c.id);
+  if (!openFromHash()) render(); });
+addEventListener('hashchange', () => { if (CATS.length) openFromHash(); });
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
