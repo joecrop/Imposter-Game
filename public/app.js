@@ -217,7 +217,7 @@ function mycard() {
   return `
   <div class="hero"><span class="dot big-dot" style="background:${c};color:${ink(c)}">${me + 1}</span><h1>${esc(p.n[me])}</h1><p class="sub">Keep your screen to yourself.</p></div>
   <button class="primary big" data-a="view-card">${view.viewed ? 'See your card again' : 'Tap to see your card'}</button>
-  ${view.viewed ? `<div class="card center"><span class="sub">Starts first</span><h2>${esc(p.n[g.starter])}</h2></div>` : ''}
+  ${view.viewed ? `<div class="card center starter" style="background:${COLORS[g.starter % 12]};color:${ink(COLORS[g.starter % 12])}"><span class="sub">Starts first</span><h2>${esc(p.n[g.starter])}</h2></div>` : ''}
   <div class="grow"></div>
   ${view.viewed ? '<button data-a="reveal-imp">Reveal the imposter…</button>' : ''}
   <button class="sm" data-a="switch-name">Wrong name?</button>`;
@@ -251,7 +251,7 @@ function discuss() {
   const s = S.players[game.starter];
   return `
   <div class="hero"><h1>Discussion time</h1></div>
-  <div class="card center"><span class="sub">Starts first</span><h2>${esc(s.name)}</h2></div>
+  <div class="card center starter" style="background:${COLORS[game.starter % 12]};color:${ink(COLORS[game.starter % 12])}"><span class="sub">Starts first</span><h2>${esc(s.name)}</h2></div>
   <div class="card"><ol class="ol"><li>Take turns around the circle. Each person says one clue word about the secret word.</li><li>Go around once or twice more.</li><li>Debate, vote, then reveal the imposter.</li></ol></div>
   <div class="grow"></div>
   <button class="primary" data-a="result">Reveal the imposter${game.imposters.size > 1 ? 's' : ''}</button>`;

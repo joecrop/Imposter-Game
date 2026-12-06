@@ -78,3 +78,4 @@ a.prow.credit{text-decoration:none;color:var(--fg)}a.prow.credit .pname{font-siz
 .linkrow{flex-direction:row;align-items:center;gap:8px}
 .linkrow input{flex:1;min-width:0}
 button.icon{padding:10px;border-radius:10px;display:grid;place-items:center}
+.card.starter .sub{color:inherit;opacity:.75}
