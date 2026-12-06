@@ -228,7 +228,7 @@ const resultPic = (cat, word, pm) => { const e = pm && imgOf(cat.id, word.id); r
 const revealBody = (names, idxs, cat, word, pm) => {
   const many = idxs.length > 1;
   const imps = idxs.length ? `<div class="r-label">${many ? 'The imposters were' : 'The imposter was'}</div>
-    <div class="r-imps">${idxs.map(i => `<div class="r-imp" style="background:${COLORS[i % 12]};color:${ink(COLORS[i % 12])}"><span class="r-q">?</span><strong>${esc(names[i])}</strong></div>`).join('')}</div>`
+    <div class="r-imps">${idxs.map(i => `<div class="r-imp" style="background:${COLORS[i % 12]};color:${ink(COLORS[i % 12])}"><strong>${esc(names[i])}</strong></div>`).join('')}</div>`
     : '<div class="card center"><h2>No imposter this round</h2></div>';
   return `${imps}
   <div class="r-word card center"><span class="sub">The word was</span>${resultPic(cat, word, pm)}<div class="r-w">${esc(word.word)}</div><span class="r-cat">${esc(cat.name)}</span></div>`;
