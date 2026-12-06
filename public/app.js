@@ -219,7 +219,7 @@ function mycard() {
   return `
   <div class="hero">${av(me, 'big')}<h1>${esc(p.n[me])}</h1><p class="sub">Keep your screen to yourself.</p></div>
   <button class="primary big" data-a="view-card">${view.viewed ? 'See your card again' : 'Tap to see your card'}</button>
-  ${view.viewed ? `<div class="card center starter" style="background:${COLORS[g.starter % NAV]};color:${ink(COLORS[g.starter % NAV])}">${av(g.starter, 'med')}<span class="sub">Starts first</span><h2>${esc(p.n[g.starter])}</h2></div>` : ''}
+  ${view.viewed ? `<div class="card center starter" style="background:${COLORS[g.starter % NAV]};color:${ink(COLORS[g.starter % NAV])}"><span class="sub">Starts first</span><div class="st-row">${av(g.starter, 'side')}<strong>${esc(p.n[g.starter])}</strong></div></div>` : ''}
   <div class="grow"></div>
   ${view.viewed ? '<button data-a="reveal-imp">Reveal the imposter…</button>' : ''}
   <button class="sm" data-a="switch-name">Wrong name?</button>`;
@@ -230,7 +230,7 @@ const resultPic = (cat, word, pm) => { const e = pm && imgOf(cat.id, word.id); r
 const revealBody = (names, idxs, cat, word, pm) => {
   const many = idxs.length > 1;
   const imps = idxs.length ? `<div class="r-label">${many ? 'The imposters were' : 'The imposter was'}</div>
-    <div class="r-imps">${idxs.map(i => `<div class="r-imp" style="background:${COLORS[i % NAV]};color:${ink(COLORS[i % NAV])}">${av(i, 'big')}<strong>${esc(names[i])}</strong></div>`).join('')}</div>`
+    <div class="r-imps">${idxs.map(i => `<div class="r-imp" style="background:${COLORS[i % NAV]};color:${ink(COLORS[i % NAV])}">${av(i, 'side')}<strong>${esc(names[i])}</strong></div>`).join('')}</div>`
     : '<div class="card center"><h2>No imposter this round</h2></div>';
   return `${imps}
   <div class="r-word card center"><span class="sub">The word was</span>${resultPic(cat, word, pm)}<div class="r-w">${esc(word.word)}</div><span class="r-cat">${esc(cat.name)}</span></div>`;
@@ -261,7 +261,7 @@ function discuss() {
   const s = S.players[game.starter];
   return `
   <div class="hero"><h1>Discussion time</h1></div>
-  <div class="card center starter" style="background:${COLORS[game.starter % NAV]};color:${ink(COLORS[game.starter % NAV])}">${av(game.starter, 'med')}<span class="sub">Starts first</span><h2>${esc(s.name)}</h2></div>
+  <div class="card center starter" style="background:${COLORS[game.starter % NAV]};color:${ink(COLORS[game.starter % NAV])}"><span class="sub">Starts first</span><div class="st-row">${av(game.starter, 'side')}<strong>${esc(s.name)}</strong></div></div>
   <div class="card"><ol class="ol"><li>Take turns around the circle. Each person says one clue word about the secret word.</li><li>Go around once or twice more.</li><li>Debate, vote, then reveal the imposter.</li></ol></div>
   <div class="grow"></div>
   <button class="primary" data-a="result">Reveal the imposter${game.imposters.size > 1 ? 's' : ''}</button>`;
@@ -277,12 +277,12 @@ function result() {
 
 // Scale each imposter name so it fills nearly the full width of its card (one line, wrapping only when very long).
 function fitNames() {
-  document.querySelectorAll('.r-imp strong').forEach(el => {
-    const box = el.parentElement, img = box.querySelector('img'), avail = box.clientWidth - 36 - (img ? img.offsetWidth + 14 : 0);
+  document.querySelectorAll('.r-imp strong, .st-row strong').forEach(el => {
+    const box = el.parentElement, img = box.querySelector('img'), avail = box.clientWidth - (box.classList.contains('st-row') ? 0 : 36) - (img ? 2 * (img.offsetWidth + 12) : 0);
     if (avail <= 0) return;
     el.style.whiteSpace = 'nowrap'; el.style.fontSize = '100px';
     const fit = Math.floor(100 * avail / el.scrollWidth * 0.97);
-    const size = Math.max(22, Math.min(72, fit));
+    const size = Math.max(22, Math.min(64, fit));
     el.style.fontSize = size + 'px';
     el.style.whiteSpace = size === 22 && fit < 22 ? 'normal' : 'nowrap';
   });

@@ -102,3 +102,12 @@ img.av.big{width:84px;height:84px;margin:0 auto 10px}
 .reveal .who img.av{width:34px;height:34px;box-shadow:0 0 0 2px color-mix(in srgb,var(--pcfg) 30%,transparent)}
 .r-imp{flex-direction:row;gap:14px;padding:16px 18px}
 .r-imp img.av.big{margin:0;width:72px;height:72px;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 30%,transparent)}
+
+/* icon far left, name centred */
+.st-row,.r-imp{position:relative;display:flex;align-items:center;justify-content:center;min-height:72px}
+.st-row{width:100%}
+.st-row strong,.r-imp strong{text-align:center;font-size:40px;line-height:1.1;letter-spacing:-.02em;white-space:nowrap}
+.r-imp{padding:14px 14px}
+img.av.side{position:absolute;left:0;top:50%;transform:translateY(-50%);width:64px;height:64px;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 25%,transparent)}
+.r-imp img.av.side{left:14px}
+.card.starter{gap:6px}
