@@ -11,15 +11,22 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const rnd = n => Math.floor(Math.random() * n);
 const buzz = ms => { if (S.haptics && navigator.vibrate) navigator.vibrate(ms); };
 
-let CATS = [];
+let CATS = [], IMG = {};   // IMG: 'categoryId/wordId' -> picture info (public-domain images, see images.json)
 const defaults = () => ({
   players: ['Player 1','Player 2','Player 3'].map((name, i) => ({ id: i + 1, name })), nextId: 4,
   imposters: 1, selected: null, custom: [],   // null = select all categories once loaded
-  showCategory: true, showHint: true, cannotGoFirst: false, haptics: true,
+  showCategory: true, showHint: true, cannotGoFirst: false, haptics: true, pictureMode: false,
 });
 let S = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY) || '{}'));
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 const allCats = () => [...CATS, ...S.custom];
+const imgOf = (catId, wordId) => IMG[catId + '/' + wordId];
+const imgUrl = e => 'images/' + e.f;
+const picWords = c => c.words.filter(w => imgOf(c.id, w.id));
+const picCount = () => Object.keys(IMG).length;
+// Can a game start with the current selection? Picture mode needs at least one selected category that has pictures.
+const canStart = () => S.pictureMode ? CATS.some(c => S.selected.includes(c.id) && picWords(c).length) : S.selected.length > 0;
+const QMARK = '<svg viewBox="0 0 100 100" role="img" aria-label="Question mark"><circle cx="50" cy="50" r="40" fill="none" stroke="#000" stroke-width="7"/><path d="M36 40c0-9 6-15 15-15s15 6 15 14c0 6-3 9-8 13-4 3-6 5-6 10" fill="none" stroke="#000" stroke-width="8" stroke-linecap="round"/><circle cx="52" cy="76" r="5" fill="#000"/></svg>';
 const maxImposters = () => Math.max(1, Math.floor((S.players.length - 1) / 2));
 
 let view = { name: 'home' };   // home | cats | editor | pass | discuss | result
@@ -32,6 +39,7 @@ const xmur3 = str => { let h = 1779033703 ^ str.length; for (let i = 0; i < str.
   return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return (h ^= h >>> 16) >>> 0; }; };
 const mulberry32 = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const totalWords = () => CATS.reduce((n, c) => n + c.words.length, 0);
+const dataSig = () => totalWords() * 100000 + picCount();   // phones must have the same word list and picture set
 const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 function makePayload() {
@@ -39,13 +47,14 @@ function makePayload() {
   const x = S.custom.filter(c => sel.has(c.id) && c.words.length).map(c => ({ n: c.name, w: c.words.map(w => [w.word, w.hint || '']) }));
   const seed = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => ALPHA[b % 32]).join('');
   return { v: 1, s: seed, n: S.players.map((p, i) => p.name.trim() || `Player ${i + 1}`), i: Math.min(S.imposters, maxImposters()),
-    c: +S.showCategory, h: +S.showHint, f: +S.cannotGoFirst, k: k.length === CATS.length ? null : k, x, d: totalWords() };
+    c: +S.showCategory, h: +S.showHint, f: +S.cannotGoFirst, k: k.length === CATS.length ? null : k, x, m: +S.pictureMode, d: dataSig() };
 }
 function dealGame(p) {
   const rand = mulberry32(xmur3(p.s)());
   const built = (p.k ?? CATS.map((_, i) => i)).map(i => CATS[i]).filter(Boolean);
   const custom = (p.x || []).map((c, j) => ({ id: 'x' + j, name: c.n, words: c.w.map(([word, hint]) => ({ id: word, word, hint })) }));
-  const pool = [...built, ...custom].filter(c => c.words.length);
+  // Picture mode only uses built-in words that have a picture; custom words never do.
+  const pool = [...built, ...custom].map(c => ({ ...c, words: p.m ? picWords(c) : c.words })).filter(c => c.words.length);
   const cat = pool[Math.floor(rand() * pool.length)], word = cat.words[Math.floor(rand() * cat.words.length)];
   const n = p.n.length, idx = [...Array(n).keys()];
   for (let j = n - 1; j > 0; j--) { const r = Math.floor(rand() * (j + 1)); [idx[j], idx[r]] = [idx[r], idx[j]]; }
@@ -64,14 +73,17 @@ function qrSvg(text) {
 }
 const claimKey = p => 'imposter-claim-' + p.s;
 
+const preload = e => { if (e) new Image().src = imgUrl(e); };
+
 function startGame() {   // one game; players reveal on this phone, on their own phone via QR, or both
   const p = makePayload(), g = dealGame(p);
   game = { ...g, p, seen: new Set(), open: null, qrShown: false };
+  if (p.m) preload(g.word.id && imgOf(g.cat.id, g.word.id));
   go({ name: 'pass' });
 }
 
 function enterJoin(p) {
-  if (p.v !== 1 || p.d !== totalWords()) return go({ name: 'mismatch' });
+  if (p.v !== 1 || p.d !== dataSig()) return go({ name: 'mismatch' });
   const c = localStorage.getItem(claimKey(p));
   if (c !== null && p.n[+c] !== undefined) return go({ name: 'mycard', p, me: +c, g: dealGame(p), open: false, viewed: false });
   go({ name: 'join', p });
@@ -82,9 +94,9 @@ function openFromHash() {
 }
 
 function home() {
-  const n = S.players.length, many = S.selected.length;
+  const n = S.players.length, many = S.selected.length, ok = canStart(), pics = picCount();
   return `
-  <div class="hero"><img src="logo.svg" alt=""><h1>Imposter</h1><p class="sub">Spot the one who doesn’t know</p></div>
+  <div class="hero"><img class="logo" src="logo.webp" alt="Imposter logo"><h1 class="sr">Imposter</h1><p class="sub">Spot the one who doesn’t know</p></div>
   <div class="card"><div class="row"><h2>Players</h2><button class="sm" data-a="reset-players">Reset</button></div>
     ${S.players.map((p, i) => `<div class="chip"><span class="dot" style="background:${COLORS[i % 12]};color:${ink(COLORS[i % 12])}">${i + 1}</span>
       <input type="text" value="${esc(p.name)}" data-a="rename" data-i="${i}" maxlength="24">
@@ -97,19 +109,21 @@ function home() {
   <div class="card"><div class="row"><h2>Categories</h2><button class="sm" data-a="cats">${many} selected ›</button></div>
     <label class="row"><span>Show the category</span><input class="switch" type="checkbox" data-a="t-cat" ${S.showCategory ? 'checked' : ''}></label>
     <label class="row"><span>Give the imposter a hint</span><input class="switch" type="checkbox" data-a="t-hint" ${S.showHint ? 'checked' : ''}></label>
+    <label class="row"><span>Picture mode<small class="sub" style="display:block">For kids who can’t read. Shows a picture, only uses items that have one.</small></span><input class="switch" type="checkbox" data-a="t-pic" ${S.pictureMode ? 'checked' : ''} ${pics ? '' : 'disabled'}></label>
     <label class="row"><span>Haptic feedback</span><input class="switch" type="checkbox" data-a="t-hap" ${S.haptics ? 'checked' : ''}></label></div>
-  <div class="sticky"><button class="primary" style="width:100%" data-a="start" ${many ? '' : 'disabled'}>Start</button></div>`;
+  <div class="sticky"><button class="primary" style="width:100%" data-a="start" ${ok ? '' : 'disabled'}>Start</button>${S.pictureMode && !ok ? '<p class="sub center" style="margin:8px 0 0">Pick at least one category that has pictures.</p>' : ''}</div>
+  ${pics ? '<button class="link" data-a="credits">Picture credits</button>' : ''}`;
 }
 
 function cats(q = '') {
-  const list = allCats().filter(c => c.name.toLowerCase().includes(q.toLowerCase()));
+  const list = allCats().filter(c => c.name.toLowerCase().includes(q.toLowerCase()) && (!S.pictureMode || picWords(c).length));
   return `
   <div class="toolbar"><button class="sm" data-a="home">‹ Back</button><h2>Categories</h2><button class="sm" data-a="new-cat">＋</button></div>
   <input type="text" id="q" placeholder="Search categories" value="${esc(q)}">
   <div class="row"><span class="sub">${S.selected.length} selected</span>
     <span><button class="sm" data-a="sel-all">Select all</button> <button class="sm" data-a="sel-none">Deselect all</button></span></div>
   <div class="grid">${list.map(c => `<button class="cat ${S.selected.includes(c.id) ? 'on' : ''}" data-a="tog" data-id="${esc(c.id)}">
-    <span>${esc(c.name)}<small>${c.words.length} words${c.custom ? ' · custom' : ''}</small></span></button>`).join('')}</div>`;
+    <span>${esc(c.name)}<small>${S.pictureMode ? picWords(c).length + ' pictures' : c.words.length + ' words'}${c.custom ? ' · custom' : ''}</small></span></button>`).join('')}</div>`;
 }
 
 function editor() {
@@ -131,7 +145,7 @@ function pass() {
   const total = S.players.length;
   if (game.open !== null) {
     const i = game.open;
-    return revealHtml({ i, name: S.players[i].name, isImp: game.imposters.has(i), cat: game.cat, word: game.word, showCat: S.showCategory, showHint: S.showHint, act: 'dismiss' });
+    return revealHtml({ i, name: S.players[i].name, isImp: game.imposters.has(i), cat: game.cat, word: game.word, showCat: S.showCategory, showHint: S.showHint, act: 'dismiss', pm: game.p.m });
   }
   const done = game.seen.size === total;
   return `
@@ -145,15 +159,19 @@ function pass() {
   <div class="sticky"><button class="primary" style="width:100%" data-a="to-discuss" ${done || game.qrShown ? '' : 'disabled'}>Continue</button>${game.qrShown && !done ? '<p class="sub center" style="margin:8px 0 0">Continue when everyone, on this phone and others, has seen their card.</p>' : ''}</div>`;
 }
 // Full-screen card. The background is the player's own colour for everyone, imposter or not, so the colour never gives the role away.
-function revealHtml({ i, name, isImp, cat, word, showCat, showHint, act }) {
+function revealHtml({ i, name, isImp, cat, word, showCat, showHint, act, pm }) {
   const color = COLORS[i % 12], fg = ink(color);
   const top = showCat ? `<div class="cat-top"><span class="eyebrow">Category</span><div class="hero-cat">${esc(cat.name)}</div></div>` : '';
-  const sub = isImp && showHint ? `<div class="pill">Hint · ${esc(word.hint)}</div>` : '';
+  const sub = isImp && showHint && !pm ? `<div class="pill">Hint · ${esc(word.hint)}</div>` : '';
+  // Picture mode: the same white frame for everyone. Crew see the picture, the imposter sees a question mark.
+  const e = pm && !isImp ? imgOf(cat.id, word.id) : null;
+  const frame = pm ? `<div class="pic">${isImp ? QMARK : e ? `<img src="${imgUrl(e)}" alt="${esc(word.word)}">` : ''}</div>` : '';
   return `<div class="reveal" style="--pc:${color};--pcfg:${fg}" data-a="${act}">
       ${top}
       <div class="who"><span class="dot" style="background:${fg};color:${color}">${i + 1}</span>${esc(name)}</div>
       <div class="eyebrow">${isImp ? 'Your role' : 'Your word'}</div>
-      <div class="hero-word" style="font-size:${heroSize(isImp ? 'You are the imposter' : word.word)}px">${isImp ? 'You are the imposter' : esc(word.word)}</div>
+      ${frame}
+      <div class="hero-word" style="font-size:${pm ? 30 : heroSize(isImp ? 'You are the imposter' : word.word)}px">${isImp ? 'You are the imposter' : esc(word.word)}</div>
       <div class="subline">${isImp ? 'Keep it secret.' : 'Memorize it.'}</div>
       ${sub}
       <div class="dismiss">Tap to dismiss</div></div>`;
@@ -187,7 +205,7 @@ function join() {
 
 function mycard() {
   const { p, me, g } = view, isImp = g.imposters.has(me), c = COLORS[me % 12];
-  if (view.open) return revealHtml({ i: me, name: p.n[me], isImp, cat: g.cat, word: g.word, showCat: !!p.c, showHint: !!p.h, act: 'close-card' });
+  if (view.open) return revealHtml({ i: me, name: p.n[me], isImp, cat: g.cat, word: g.word, showCat: !!p.c, showHint: !!p.h, act: 'close-card', pm: p.m });
   return `
   <div class="hero"><span class="dot big-dot" style="background:${c};color:${ink(c)}">${me + 1}</span><h1>${esc(p.n[me])}</h1><p class="sub">Keep your screen to yourself.</p></div>
   <button class="primary big" data-a="view-card">${view.viewed ? 'See your card again' : 'Tap to see your card'}</button>
@@ -197,12 +215,22 @@ function mycard() {
   <button class="sm" data-a="switch-name">Wrong name?</button>`;
 }
 
+const resultPic = (cat, word, pm) => { const e = pm && imgOf(cat.id, word.id); return e ? `<div class="pic small"><img src="${imgUrl(e)}" alt=""></div>` : ''; };
+
+function credits() {
+  const list = Object.entries(IMG).sort((a, b) => a[1].t.localeCompare(b[1].t));
+  return `
+  <div class="toolbar"><button class="sm" data-a="home">‹ Back</button><h2>Picture credits</h2><span></span></div>
+  <p class="sub">All pictures are public domain or CC0, found through Openverse. Credit is not required, but here is where each one came from.</p>
+  <div class="group">${list.map(([k, e]) => `<a class="prow credit" href="${esc(e.u)}" target="_blank" rel="noopener noreferrer"><span class="pname">${esc(e.t)}</span><span class="pst">${esc(e.c || e.s)} · ${esc(e.l.toUpperCase())}</span></a>`).join('')}</div>`;
+}
+
 function jresult() {
   const { p, g } = view, imps = [...g.imposters].map(i => p.n[i]);
   return `
-  <div class="hero"><img src="logo.svg" alt=""><h1>The reveal</h1></div>
+  <div class="hero"><img class="logo small" src="logo.webp" alt=""><h1>The reveal</h1></div>
   <div class="card center"><span class="sub">${imps.length > 1 ? 'Imposters' : 'Imposter'}</span><h2 class="imp">${imps.map(esc).join(', ')}</h2>
-    <span class="sub">The word was</span><h2>${esc(g.word.word)}</h2><span class="sub">${esc(g.cat.name)}</span></div>
+    <span class="sub">The word was</span>${resultPic(g.cat, g.word, p.m)}<h2>${esc(g.word.word)}</h2><span class="sub">${esc(g.cat.name)}</span></div>
   <div class="grow"></div><button class="primary" data-a="leave-join">Back to home</button><button data-a="back-card">Back to my card</button>`;
 }
 
@@ -224,10 +252,10 @@ function discuss() {
 function result() {
   const imps = [...game.imposters].map(i => S.players[i].name);
   return `
-  <div class="hero"><img src="logo.svg" alt=""><h1>The reveal</h1></div>
+  <div class="hero"><img class="logo small" src="logo.webp" alt=""><h1>The reveal</h1></div>
   <div class="card center"><span class="sub">${imps.length > 1 ? 'Imposters' : 'Imposter'}</span>
     <h2 class="imp">${imps.length ? imps.map(esc).join(', ') : 'No imposter this round.'}</h2>
-    <span class="sub">The word was</span><h2>${esc(game.word.word)}</h2><span class="sub">${esc(game.cat.name)}</span></div>
+    <span class="sub">The word was</span>${resultPic(game.cat, game.word, game.p.m)}<h2>${esc(game.word.word)}</h2><span class="sub">${esc(game.cat.name)}</span></div>
   <div class="grow"></div>
   <button class="primary" data-a="again">Play again</button><button data-a="home">Back to home</button>`;
 }
@@ -236,7 +264,7 @@ function render() {
   const v = view.name;
   $app.innerHTML = v === 'home' ? home() : v === 'cats' ? cats(view.q) : v === 'editor' ? editor()
     : v === 'pass' ? pass() : v === 'discuss' ? discuss()
-    : v === 'share' ? share() : v === 'join' ? join() : v === 'mycard' ? mycard() : v === 'jresult' ? jresult() : v === 'mismatch' ? mismatch() : result();
+    : v === 'credits' ? credits() : v === 'share' ? share() : v === 'join' ? join() : v === 'mycard' ? mycard() : v === 'jresult' ? jresult() : v === 'mismatch' ? mismatch() : result();
   if (view.focus) { const el = document.getElementById(view.focus); el && el.focus(); view.focus = null; }
 }
 
@@ -267,7 +295,9 @@ $app.addEventListener('click', e => {
     case 't-cat': S.showCategory = el.checked; break;
     case 't-hint': S.showHint = el.checked; break;
     case 't-hap': S.haptics = el.checked; break;
-    case 'start': save(); return startGame();
+    case 't-pic': S.pictureMode = el.checked; break;
+    case 'credits': return go({ name: 'credits' });
+    case 'start': if (!canStart()) return; save(); return startGame();
     case 'cats': return go({ name: 'cats', q: '' });
     case 'home': save(); return go({ name: 'home' });
     case 'tog': { const id = el.dataset.id, k = S.selected.indexOf(id); k < 0 ? S.selected.push(id) : S.selected.splice(k, 1); save(); return render(); }
@@ -310,8 +340,13 @@ $app.addEventListener('dblclick', e => {
   if (c) go({ name: 'editor', cat: JSON.parse(JSON.stringify(c)) });
 });
 
-fetch('categories.json').then(r => r.json()).then(d => { CATS = d;
-  S.selected = S.selected ? S.selected.filter(id => allCats().some(c => c.id === id)) : allCats().map(c => c.id);
+Promise.all([fetch('categories.json').then(r => r.json()), fetch('images.json').then(r => r.ok ? r.json() : {}).catch(() => ({}))]).then(([d, im]) => { CATS = d; IMG = im;
+  const keep = (S.selected || []).filter(id => allCats().some(c => c.id === id));
+  S.selected = keep.length ? keep : allCats().map(c => c.id);
+  // Categories added in an update start out selected; ones the player already knew about keep their choice.
+  if (S.known) CATS.forEach(c => { if (!S.known.includes(c.id) && !S.selected.includes(c.id)) S.selected.push(c.id); });
+  S.known = CATS.map(c => c.id); save();
+  if (!picCount()) S.pictureMode = false;
   if (!openFromHash()) render(); });
 addEventListener('hashchange', () => { if (CATS.length) openFromHash(); });
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js'));

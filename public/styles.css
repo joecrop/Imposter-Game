@@ -57,3 +57,16 @@ a.btn.primary{background:var(--accent);color:#fff}
 .qr{background:#fff;border-radius:16px;padding:6px;width:min(100%,320px);margin:0 auto}.qr svg{display:block;width:100%;height:auto}
 button.big{padding:22px;font-size:20px}
 .big-dot{width:56px;height:56px;font-size:24px;margin:0 auto 10px}
+
+/* picture mode */
+.pic{width:min(60vw,260px);aspect-ratio:1;background:#fff;border-radius:26px;display:grid;place-items:center;overflow:hidden;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.pic img,.pic svg{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.pic svg{width:80%;height:80%}
+.pic.small{width:150px;margin:0 auto;box-shadow:none}
+button.link{background:none;color:var(--muted);font-weight:500;font-size:14px;padding:6px;text-decoration:underline}
+a.prow.credit{text-decoration:none;color:var(--fg)}a.prow.credit .pname{font-size:15px;font-weight:500}a.prow.credit .pst{font-size:12px;text-align:right;max-width:45%}
+
+/* logo */
+.hero img.logo{width:min(72vw,260px);height:auto;border-radius:28px;display:block;margin:0 auto}
+.hero img.logo.small{width:120px;border-radius:24px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
