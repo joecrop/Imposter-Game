@@ -225,6 +225,15 @@ function mycard() {
 
 const resultPic = (cat, word, pm) => { const e = pm && imgOf(cat.id, word.id); return e ? `<div class="pic small"><img src="${imgUrl(e)}" alt=""></div>` : ''; };
 
+const revealBody = (names, idxs, cat, word, pm) => {
+  const many = idxs.length > 1;
+  const imps = idxs.length ? `<div class="r-label">${many ? 'The imposters were' : 'The imposter was'}</div>
+    <div class="r-imps">${idxs.map(i => `<div class="r-imp" style="background:${COLORS[i % 12]};color:${ink(COLORS[i % 12])}"><span class="r-q">?</span><strong>${esc(names[i])}</strong></div>`).join('')}</div>`
+    : '<div class="card center"><h2>No imposter this round</h2></div>';
+  return `${imps}
+  <div class="r-word card center"><span class="sub">The word was</span>${resultPic(cat, word, pm)}<div class="r-w">${esc(word.word)}</div><span class="r-cat">${esc(cat.name)}</span></div>`;
+};
+
 function credits() {
   const list = Object.entries(IMG).sort((a, b) => a[1].t.localeCompare(b[1].t));
   return `
@@ -234,11 +243,10 @@ function credits() {
 }
 
 function jresult() {
-  const { p, g } = view, imps = [...g.imposters].map(i => p.n[i]);
+  const { p, g } = view;
   return `
   <div class="hero"><img class="logo small" src="logo.webp" alt=""><h1>The reveal</h1></div>
-  <div class="card center"><span class="sub">${imps.length > 1 ? 'Imposters' : 'Imposter'}</span><h2 class="imp">${imps.map(esc).join(', ')}</h2>
-    <span class="sub">The word was</span>${resultPic(g.cat, g.word, p.m)}<h2>${esc(g.word.word)}</h2><span class="sub">${esc(g.cat.name)}</span></div>
+  ${revealBody(p.n, [...g.imposters], g.cat, g.word, p.m)}
   <div class="grow"></div><button class="primary" data-a="leave-join">Back to home</button><button data-a="back-card">Back to my card</button>`;
 }
 
@@ -258,12 +266,9 @@ function discuss() {
 }
 
 function result() {
-  const imps = [...game.imposters].map(i => S.players[i].name);
   return `
   <div class="hero"><img class="logo small" src="logo.webp" alt=""><h1>The reveal</h1></div>
-  <div class="card center"><span class="sub">${imps.length > 1 ? 'Imposters' : 'Imposter'}</span>
-    <h2 class="imp">${imps.length ? imps.map(esc).join(', ') : 'No imposter this round.'}</h2>
-    <span class="sub">The word was</span>${resultPic(game.cat, game.word, game.p.m)}<h2>${esc(game.word.word)}</h2><span class="sub">${esc(game.cat.name)}</span></div>
+  ${revealBody(S.players.map(q => q.name), [...game.imposters], game.cat, game.word, game.p.m)}
   <div class="grow"></div>
   <button class="primary" data-a="again">Play again</button><button data-a="home">Back to home</button>`;
 }
