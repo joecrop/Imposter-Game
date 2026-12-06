@@ -89,3 +89,7 @@ button.icon{padding:10px;border-radius:10px;display:grid;place-items:center}
 .r-word{gap:10px;padding:20px 16px}
 .r-w{font-size:34px;font-weight:700;line-height:1.1;letter-spacing:-.02em;word-break:break-word}
 .r-cat{display:inline-block;align-self:center;background:var(--card2);color:var(--muted);font-size:14px;padding:5px 12px;border-radius:999px}
+
+/* QR screen: keep everything on one page */
+.qr{width:min(100%,320px,34vh);width:min(100%,320px,34dvh)}
+.sticky.tight{padding-top:8px}

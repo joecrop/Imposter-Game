@@ -192,14 +192,14 @@ function share() {
   return `
   <div class="toolbar"><button class="sm" data-a="back-pass">‹ Back</button><h2>Join on your own phone</h2><span></span></div>
   <div class="qr">${qr}</div>
-  <p class="sub center">${p.n.length} players. Each person scans this with their camera, or opens the link from a text, then taps their own name. Players can mix: some use this phone, some use their own.</p>
+  <p class="sub center">Scan with a camera, then tap your name.</p>
   ${local ? '<p class="sub center imp">You are on localhost, so other phones cannot open this link. Open the app from its hosted address to share it.</p>' : ''}
   <div class="actions">
     <a class="btn primary" href="sms:?&body=${encodeURIComponent(msg)}">${ICON.msg}<span>Send via text</span></a>
     ${navigator.share ? `<button data-a="native-share">${ICON.share}<span>Share</span></button>` : ''}
   </div>
   <div class="card linkrow"><input type="text" readonly id="lnk" value="${esc(link)}" onfocus="this.select()" aria-label="Game link"><button class="icon" data-a="copy-link" aria-label="${view.copied ? 'Copied' : 'Copy link'}" title="Copy link">${view.copied ? ICON.check : ICON.copy}</button></div>
-  <div class="sticky"><button class="primary" style="width:100%" data-a="back-pass">Back to game</button></div>`;
+  <div class="sticky tight"><button class="primary" style="width:100%" data-a="back-pass">Back to game</button></div>`;
 }
 
 function join() {
