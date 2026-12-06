@@ -26,6 +26,12 @@ const picWords = c => c.words.filter(w => imgOf(c.id, w.id));
 const picCount = () => Object.keys(IMG).length;
 // Can a game start with the current selection? Picture mode needs at least one selected category that has pictures.
 const canStart = () => S.pictureMode ? CATS.some(c => S.selected.includes(c.id) && picWords(c).length) : S.selected.length > 0;
+const ICON = {
+  msg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12c0 4.4-4 8-9 8-1.3 0-2.5-.2-3.6-.7L3 21l1.5-4.2C3.6 15.5 3 13.8 3 12c0-4.4 4-8 9-8s9 3.6 9 8z"/></svg>',
+  share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/></svg>',
+  check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+};
 const QMARK = '<svg viewBox="0 0 100 100" role="img" aria-label="Question mark"><circle cx="50" cy="50" r="40" fill="none" stroke="#000" stroke-width="7"/><path d="M36 40c0-9 6-15 15-15s15 6 15 14c0 6-3 9-8 13-4 3-6 5-6 10" fill="none" stroke="#000" stroke-width="8" stroke-linecap="round"/><circle cx="52" cy="76" r="5" fill="#000"/></svg>';
 const maxImposters = () => Math.max(1, Math.floor((S.players.length - 1) / 2));
 
@@ -188,9 +194,11 @@ function share() {
   <div class="qr">${qr}</div>
   <p class="sub center">${p.n.length} players. Each person scans this with their camera, or opens the link from a text, then taps their own name. Players can mix: some use this phone, some use their own.</p>
   ${local ? '<p class="sub center imp">You are on localhost, so other phones cannot open this link. Open the app from its hosted address to share it.</p>' : ''}
-  <a class="btn primary" href="sms:?&body=${encodeURIComponent(msg)}">Send via text</a>
-  ${navigator.share ? '<button data-a="native-share">Share…</button>' : ''}
-  <div class="card"><input type="text" readonly id="lnk" value="${esc(link)}" onfocus="this.select()" aria-label="Game link"><button data-a="copy-link">${view.copied ? 'Copied ✓' : 'Copy link'}</button></div>
+  <div class="actions">
+    <a class="btn primary" href="sms:?&body=${encodeURIComponent(msg)}">${ICON.msg}<span>Send via text</span></a>
+    ${navigator.share ? `<button data-a="native-share">${ICON.share}<span>Share</span></button>` : ''}
+  </div>
+  <div class="card linkrow"><input type="text" readonly id="lnk" value="${esc(link)}" onfocus="this.select()" aria-label="Game link"><button class="icon" data-a="copy-link" aria-label="${view.copied ? 'Copied' : 'Copy link'}" title="Copy link">${view.copied ? ICON.check : ICON.copy}</button></div>
   <div class="sticky"><button class="primary" style="width:100%" data-a="back-pass">Back to game</button></div>`;
 }
 

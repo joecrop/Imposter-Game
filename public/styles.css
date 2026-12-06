@@ -70,3 +70,11 @@ a.prow.credit{text-decoration:none;color:var(--fg)}a.prow.credit .pname{font-siz
 .hero img.logo{width:min(72vw,260px);height:auto;border-radius:28px;display:block;margin:0 auto}
 .hero img.logo.small{width:120px;border-radius:24px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* share actions */
+.actions{display:flex;gap:10px}.actions>*{flex:1}
+.actions a.btn,.actions button{display:flex;align-items:center;justify-content:center;gap:8px}
+.actions svg,button.icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.linkrow{flex-direction:row;align-items:center;gap:8px}
+.linkrow input{flex:1;min-width:0}
+button.icon{padding:10px;border-radius:10px;display:grid;place-items:center}
