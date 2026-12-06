@@ -1,4 +1,4 @@
-const CACHE = 'imposter-v9';
+const CACHE = 'imposter-v10';
 const ASSETS = ['./', 'index.html', 'styles.css', 'app.js', 'qrcode.js', 'categories.json', 'manifest.webmanifest', 'logo.webp',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS))); self.skipWaiting(); });
