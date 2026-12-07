@@ -1,4 +1,4 @@
-const CACHE = 'imposter-v28';
+const CACHE = 'imposter-v29';
 const ASSETS = ['./', 'index.html', 'styles.css', 'app.js', 'qrcode.js', 'categories.json', 'images.json', 'manifest.webmanifest', 'logo.webp', 'avatars/0.webp', 'avatars/1.webp', 'avatars/2.webp', 'avatars/3.webp', 'avatars/4.webp', 'avatars/5.webp', 'avatars/6.webp', 'avatars/7.webp', 'avatars/8.webp', 'avatars/9.webp', 'avatars/10.webp', 'avatars/11.webp', 'avatars/12.webp', 'avatars/13.webp', 'avatars/14.webp', 'avatars/15.webp', 'avatars/16.webp',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS))); self.skipWaiting(); });
