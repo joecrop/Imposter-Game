@@ -86,7 +86,7 @@ const preload = e => { if (e) new Image().src = imgUrl(e); };
 function startGame() {   // one game; players reveal on this phone, on their own phone via QR, or both
   const p = makePayload(), g = dealGame(p);
   game = { ...g, p, seen: new Set(), open: null, qrShown: false };
-  if (p.m) preload(g.word.id && imgOf(g.cat.id, g.word.id));
+  if (p.m) { const pe = g.word.id && imgOf(g.cat.id, g.word.id); preload(pe); preload(pe && pe.h); }
   go({ name: 'pass' });
 }
 
@@ -173,7 +173,8 @@ function revealHtml({ i, name, isImp, cat, word, showCat, showHint, act, pm }) {
   const sub = isImp && showHint && !pm ? `<div class="pill">Hint · ${esc(word.hint)}</div>` : '';
   // Picture mode: the same white frame for everyone. Crew see the picture, the imposter sees a question mark.
   const e = pm && !isImp ? imgOf(cat.id, word.id) : null;
-  const frame = pm ? `<div class="pic">${isImp ? QMARK : e ? `<img src="${imgUrl(e)}" alt="${esc(word.word)}">` : ''}</div>` : '';
+  const hi = pm && isImp && showHint ? (imgOf(cat.id, word.id) || {}).h : null;   // imposter's hint picture (never the secret word)
+  const frame = pm ? `<div class="pic">${isImp ? (hi ? `<img src="${imgUrl(hi)}" alt="Hint picture">` : QMARK) : e ? `<img src="${imgUrl(e)}" alt="${esc(word.word)}">` : ''}</div>` : '';
   return `<div class="reveal" style="--pc:${color};--pcfg:${fg}" data-a="${act}">
       ${top}
       <div class="who">${av(i)}${esc(name)}</div>
@@ -238,10 +239,10 @@ const revealBody = (names, idxs, cat, word, pm) => {
 };
 
 function credits() {
-  const list = Object.entries(IMG).sort((a, b) => a[1].t.localeCompare(b[1].t));
+  const list = Object.entries(IMG).flatMap(([k, e]) => e.h ? [[k, e], [k + '#h', e.h]] : [[k, e]]).sort((a, b) => a[1].t.localeCompare(b[1].t));
   return `
   <div class="toolbar"><button class="sm" data-a="home">‹ Back</button><h2>Picture credits</h2><span></span></div>
-  <p class="sub">All pictures are public domain or CC0, found through Openverse. Credit is not required, but here is where each one came from.</p>
+  <p class="sub">All pictures are public domain or CC0, found through Openverse and Wikimedia Commons. Credit is not required, but here is where each one came from.</p>
   <div class="group">${list.map(([k, e]) => `<a class="prow credit" href="${esc(e.u)}" target="_blank" rel="noopener noreferrer"><span class="pname">${esc(e.t)}</span><span class="pst">${esc(e.c || e.s)} · ${esc(e.l.toUpperCase())}</span></a>`).join('')}</div>`;
 }
 
