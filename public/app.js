@@ -40,7 +40,7 @@ const maxImposters = () => Math.max(1, Math.floor((S.players.length - 1) / 2));
 let view = { name: 'home' };   // home | cats | editor | pass | discuss | result
 let game = null;
 
-function go(v) { view = v; render(); window.scrollTo(0, 0); }
+function go(v) { view = v; if (v.name === 'home' && typeof reloadIfIdle === 'function') reloadIfIdle(); render(); window.scrollTo(0, 0); }
 
 // ---- Deterministic deal: every phone runs this on the same shared payload and gets the same result. ----
 const xmur3 = str => { let h = 1779033703 ^ str.length; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
@@ -440,4 +440,15 @@ Promise.all([fetch('categories.json').then(r => r.json()), fetch('images.json').
   if (!picCount()) S.pictureMode = false;
   if (!openFromHash()) render(); });
 addEventListener('hashchange', () => { if (CATS.length) openFromHash(); });
-if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+// Updates: the worker takes over a new version by itself; reload to pick it up, but only from the home screen so a round or an edit is never lost.
+let updateReady = false;
+const reloadIfIdle = () => { if (updateReady && view.name === 'home') location.reload(); };
+function watchUpdates() {
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) { updateReady = true; reloadIfIdle(); } });
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(reg => {
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+    setInterval(() => reg.update().catch(() => {}), 30 * 60 * 1000);
+  }));
+}
+if ('serviceWorker' in navigator) watchUpdates();
