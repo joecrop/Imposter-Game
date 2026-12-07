@@ -45,6 +45,7 @@ Picture mode uses images released to the public domain (CC0 or Public Domain Mar
 | Birds & Insects › Robin | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6684923/vector-vintage-public-domain-bird |
 | Birds & Insects › Toucan | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6728564/png-sticker-public-domain |
 | Breakfast Foods › Bacon | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6331492/vector-sticker-public-domain-illustrations |
+| Breakfast Foods › Bacon (hint) | wikimedia | pdm | U.S. Department of Agriculture | https://commons.wikimedia.org/wiki/File:Breakfast_meal_20210810-FNS-UNC-0019.jpg |
 | Breakfast Foods › Muffin | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6755602/png-sticker-public-domain |
 | Breakfast Foods › Toast | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6478664/vector-sticker-public-domain-illustrations |
 | Breakfast Foods › Toast (hint) | wikimedia | cc0 | Julikalucky | https://commons.wikimedia.org/wiki/File:Butter_and_Knive.jpg |
@@ -58,6 +59,7 @@ Picture mode uses images released to the public domain (CC0 or Public Domain Mar
 | Candy › Candy cane | wikimedia | Public Domain Mark | Kathleen French | https://commons.wikimedia.org/wiki/File:Candy_canes.png |
 | Candy › Candy cane (hint) | wikimedia | CC0 1.0 | JoyD Smiths PTMr8 | https://commons.wikimedia.org/wiki/File:Christmas_tree_at_farm.jpg |
 | Candy › Candy corn | wikimedia | Public Domain Mark | Scott Ehardt | https://commons.wikimedia.org/wiki/File:Candy_corn.jpg |
+| Candy › Candy corn (hint) | wikimedia | cc0 | Unknown authorUnknown author | https://commons.wikimedia.org/wiki/File:Autumn_Lane.jpg |
 | Candy › Chocolate bar | wikimedia | CC0 1.0 | Mx. Granger | https://commons.wikimedia.org/wiki/File:Green_and_Black%27s_dark_chocolate_bar_1.jpg |
 | Candy › Chocolate bar (hint) | wikimedia | cc0 | thecakeschool | https://commons.wikimedia.org/wiki/File:Cocoa-powder-1883108.jpg |
 | Candy › Sour worms | wikimedia | CC0 1.0 | Mx. Granger | https://commons.wikimedia.org/wiki/File:Trolli_Sour_Brite_Crawlers_gummi_worms_close_up.jpg |
@@ -123,6 +125,7 @@ Picture mode uses images released to the public domain (CC0 or Public Domain Mar
 | Flowers › Chrysanthemum (hint) | wikimedia | CC0 1.0 | Free Nature Stock | https://commons.wikimedia.org/wiki/File:Autumn_Leaves_River.jpg |
 | Flowers › Daffodil | wikimedia | CC0 1.0 | Apope1220 | https://commons.wikimedia.org/wiki/File:Daffodil_Tahiti.jpg |
 | Flowers › Hibiscus | wikimedia | CC0 1.0 | Boopathi Raja123 | https://commons.wikimedia.org/wiki/File:Hibiscus_orange_color.jpg |
+| Flowers › Hibiscus (hint) | wikimedia | cc0 | www.Pixel.la Free Stock Photos | https://commons.wikimedia.org/wiki/File:Flower-snail-tropical-bud_(24244138251).jpg |
 | Flowers › Hydrangea | wikimedia | CC0 1.0 | Eden Aviv | https://commons.wikimedia.org/wiki/File:White_hydrangea_flowers.png |
 | Flowers › Hydrangea (hint) | wikimedia | Public Domain Mark | Bjornwireen | https://commons.wikimedia.org/wiki/File:Mop,_classic_yarn_mop_and_handle_(detail_of_threads).jpg |
 | Flowers › Lotus | wikimedia | CC0 1.0 | Hong Zhang (jennyzhh2008) | https://commons.wikimedia.org/wiki/File:Lotus_flower_(978659).jpg |
@@ -151,6 +154,7 @@ Picture mode uses images released to the public domain (CC0 or Public Domain Mar
 | Fruits & Vegetables › Pear (hint) | wikimedia | CC0 1.0 | safaritravelplus | https://commons.wikimedia.org/wiki/File:Apples_fruit.jpg |
 | Fruits & Vegetables › Radish | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6763428/png-sticker-public-domain |
 | Fruits & Vegetables › Spinach | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6338424/png-sticker-public-domain |
+| Fruits & Vegetables › Spinach (hint) | wikimedia | cc0 | The People's Internet | https://commons.wikimedia.org/wiki/File:Dark_Green_Leaves_Edited.png |
 | Fruits & Vegetables › Watermelon | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/9069862/png-plant-people |
 | Furniture › Armchair | wikimedia | Public Domain Mark | Pearson Scott Foresman | https://commons.wikimedia.org/wiki/File:Armchair_(PSF).png |
 | Furniture › Sofa | wikimedia | CC0 1.0 | John Henry Belter | https://commons.wikimedia.org/wiki/File:Sofa_MET_DP221862.jpg |
@@ -185,6 +189,7 @@ Picture mode uses images released to the public domain (CC0 or Public Domain Mar
 | Household Pets › Tabby cat | wikimedia | CC0 1.0 | AdinaVoicu | https://commons.wikimedia.org/wiki/File:Tabby_cat_with_blue_eyes-3336579.jpg |
 | Household Pets › Tabby cat (hint) | wikimedia | cc0 | Alex Kard | https://commons.wikimedia.org/wiki/File:Mouse_in_snow.jpg |
 | In a Backpack › Eraser | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6588488/png-sticker-public-domain |
+| In a Backpack › Eraser (hint) | wikimedia | cc0 | Angelina Litvin linalitvina | https://commons.wikimedia.org/wiki/File:Pencil_shavings_on_a_notebook_(Unsplash).jpg |
 | In a Backpack › Glue stick | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/11728613/image-collage-cartoon-logo |
 | In a Backpack › Glue stick (hint) | wikimedia | pdm | Photo: User:FA2010 | https://commons.wikimedia.org/wiki/File:Scrapbook_old_Womens_Museum.jpg |
 | In a Backpack › Notebook | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/8705228/png-paper-people |
@@ -236,6 +241,7 @@ Picture mode uses images released to the public domain (CC0 or Public Domain Mar
 | On the Farm › Mule (hint) | wikimedia | CC0 1.0 | Jeffery Martin | https://commons.wikimedia.org/wiki/File:Carrot_bunches.jpg |
 | On the Farm › Pig | wikimedia | CC0 1.0 | Johan Spaedtke | https://commons.wikimedia.org/wiki/File:Sus_scrofa_domesticus,_miniature_pig,_juvenile.jpg |
 | On the Farm › Scarecrow | wikimedia | Public Domain Mark | Publisher: Berliner Tierschutz-Berein, Berlin SW. | https://commons.wikimedia.org/wiki/File:Scarecrow._Drawing_by_Carus.jpg |
+| On the Farm › Scarecrow (hint) | wikimedia | pdm | 池田正樹 (talk) masaki ikeda | https://commons.wikimedia.org/wiki/File:Straw_of_the_rice.08Oct9.jpg |
 | On the Farm › Sheep | wikimedia | Public Domain Mark | Keith Weller | https://commons.wikimedia.org/wiki/File:Flock_of_sheep.jpg |
 | On the Farm › Wheelbarrow | wikimedia | CC0 1.0 | Ve4ernik | https://commons.wikimedia.org/wiki/File:Wheelbarrow-from-Bulgaria_c1_%D1%80%D1%8A%D1%87%D0%BD%D0%B0-%D0%BA%D0%BE%D0%BB%D0%B8%D1%87%D0%BA%D0%B0.jpg |
 | On the Farm › Wheelbarrow (hint) | wikimedia | Public Domain Mark | Leonard Leslie Brooke (1862-1940) | https://commons.wikimedia.org/wiki/File:Shovel_Drawing.jpg |
@@ -248,6 +254,7 @@ Picture mode uses images released to the public domain (CC0 or Public Domain Mar
 | Reptiles & Amphibians › Box turtle | wikimedia | Public Domain Mark | Edward Knobel | https://commons.wikimedia.org/wiki/File:Common_Box_Turtle-TSF_0016.jpg |
 | Reptiles & Amphibians › Box turtle (hint) | wikimedia | Public Domain Mark | Pearson Scott Foresman | https://commons.wikimedia.org/wiki/File:Hinge_(PSF).png |
 | Reptiles & Amphibians › Bullfrog | wikimedia | CC0 1.0 | The People's Internet | https://commons.wikimedia.org/wiki/File:Bullfrog_with_Lilypads.jpg |
+| Reptiles & Amphibians › Bullfrog (hint) | wikimedia | cc0 | Extemporalist | https://commons.wikimedia.org/wiki/File:Wetland_in_Diana_Lake_Provincial_Park.webp |
 | Reptiles & Amphibians › Chameleon | wikimedia | CC0 1.0 | MSDN.WhiteKnight | https://commons.wikimedia.org/wiki/File:Chameleon_Yekaterinburg_2026.jpg |
 | Reptiles & Amphibians › Chameleon (hint) | wikimedia | CC0 1.0 | AdvaitaMakaranda | https://commons.wikimedia.org/wiki/File:Lizard_on_a_boulder_in_Green_Canyon.jpg |
 | Reptiles & Amphibians › Gecko | wikimedia | CC0 1.0 | Merlin2525 | https://commons.wikimedia.org/wiki/File:Gecko.svg |
@@ -265,6 +272,7 @@ Picture mode uses images released to the public domain (CC0 or Public Domain Mar
 | Science Lab › Petri dish (hint) | wikimedia | CC0 1.0 | Claude Siméon Passemant | https://commons.wikimedia.org/wiki/File:Microscope_MET_DP108688.jpg |
 | Sea Creatures › Clownfish | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/8705088/png-plant-people |
 | Sea Creatures › Crab | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6659593/png-sticker-vintage |
+| Sea Creatures › Crab (hint) | wikimedia | cc0 | TBOE PC Ohm | https://commons.wikimedia.org/wiki/File:Rocky_shore_@_Kanyakumari.jpg |
 | Sea Creatures › Octopus | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/8705105/png-people-cartoon |
 | Sea Creatures › Sea turtle | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6506063/png-sticker-vintage |
 | Sea Creatures › Sea turtle (hint) | wikimedia | Public Domain Mark | National Oceanic and Atmospheric Administration (NOAA) Florida Keys National Mar | https://commons.wikimedia.org/wiki/File:Coral_spur_Molasses_Reef.png |
@@ -303,6 +311,7 @@ Picture mode uses images released to the public domain (CC0 or Public Domain Mar
 | Tools & Workshop › Wrench | wikimedia | CC0 1.0 | Maki contributors | https://commons.wikimedia.org/wiki/File:Wrench_Pinhead_icon.svg |
 | Tools & Workshop › Wrench (hint) | wikimedia | pdm | MH | https://commons.wikimedia.org/wiki/File:Nut-hardware.jpg |
 | Toys & Playground › Teddy bear | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6613091/png-sticker-vintage |
+| Toys & Playground › Teddy bear (hint) | wikimedia | cc0 | Andy Li | https://commons.wikimedia.org/wiki/File:Bedroom_in_Standen_House_2024-10-08.jpg |
 | Toys & Playground › Toy train | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6290189/png-sticker-public-domain |
 | Toys & Playground › Toy train (hint) | wikimedia | CC0 1.0 | jay mantri | https://commons.wikimedia.org/wiki/File:Tunnel_(Tumblr).jpg |
 | Toys & Playground › Water gun | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6449311/png-sticker-public-domain |
@@ -324,6 +333,7 @@ Picture mode uses images released to the public domain (CC0 or Public Domain Mar
 | Vehicles › Scooter | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6755533/png-sticker-public-domain |
 | Vehicles › Scooter (hint) | wikimedia | CC0 1.0 | GitHub user @wmisener, OSM Americana contributors | https://commons.wikimedia.org/wiki/File:Skateboard_Pinhead_icon.svg |
 | Vehicles › Submarine | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6676689/png-sticker-vintage |
+| Vehicles › Submarine (hint) | wikimedia | pdm | NOAA Office of Ocean Exploration and Research, Deep-Sea Symphony: Exploring the  | https://commons.wikimedia.org/wiki/File:Deep_sea_corals,_Wagner_Seamount.jpg |
 | Vehicles › Tractor | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6728985/png-sticker-public-domain |
 | Vehicles › Tractor (hint) | wikimedia | CC0 1.0 | Gerda Arendt | https://commons.wikimedia.org/wiki/File:Plowed_field,_Ehrenbach.jpg |
 | Weather & Seasons › Snowflake | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6728002/png-frame-xmas |
