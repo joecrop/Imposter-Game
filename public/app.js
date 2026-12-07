@@ -17,7 +17,7 @@ let CATS = [], IMG = {};   // IMG: 'categoryId/wordId' -> picture info (public-d
 const defaults = () => ({
   players: ['Player 1','Player 2','Player 3'].map((name, i) => ({ id: i + 1, name })), nextId: 4,
   imposters: 1, selected: null, custom: [],   // null = select all categories once loaded
-  showCategory: true, showHint: true, cannotGoFirst: false, haptics: true, pictureMode: false,
+  showCategory: true, showHint: true, cannotGoFirst: false, haptics: true, pictureMode: false, scores: {},
 });
 let S = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY) || '{}'));
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
@@ -85,7 +85,7 @@ const preload = e => { if (e) new Image().src = imgUrl(e); };
 
 function startGame() {   // one game; players reveal on this phone, on their own phone via QR, or both
   const p = makePayload(), g = dealGame(p);
-  game = { ...g, p, seen: new Set(), open: null, qrShown: false };
+  game = { ...g, p, seen: new Set(), open: null, qrShown: false, votes: new Set(), guess: null, settled: false, delta: {} };
   if (p.m) { const pe = g.word.id && imgOf(g.cat.id, g.word.id); preload(pe); preload(pe && pe.h); }
   go({ name: 'pass' });
 }
@@ -229,12 +229,12 @@ function mycard() {
 
 const resultPic = (cat, word, pm) => { const e = pm && imgOf(cat.id, word.id); return e ? `<div class="pic small"><img src="${imgUrl(e)}" alt=""></div>` : ''; };
 
-const revealBody = (names, idxs, cat, word, pm) => {
-  const many = idxs.length > 1;
-  const imps = idxs.length ? `<div class="r-label">${many ? 'The imposters were' : 'The imposter was'}</div>
+const impCards = (names, idxs) => idxs.length ? `<div class="r-label">${idxs.length > 1 ? 'The imposters were' : 'The imposter was'}</div>
     <div class="r-imps">${idxs.map(i => `<div class="r-imp" style="background:${COLORS[i % NAV]};color:${ink(COLORS[i % NAV])}">${av(i, 'side')}<strong>${esc(names[i])}</strong></div>`).join('')}</div>`
     : '<div class="card center"><h2>No imposter this round</h2></div>';
-  return `${imps}
+const wordCard = (cat, word, pm) => `<div class="r-word card center"><span class="sub">The word was</span>${resultPic(cat, word, pm)}<div class="r-w">${esc(word.word)}</div><span class="r-cat">${esc(cat.name)}</span></div>`;
+const revealBody = (names, idxs, cat, word, pm) => {
+  return `${impCards(names, idxs)}
   <div class="r-word card center"><span class="sub">The word was</span>${resultPic(cat, word, pm)}<div class="r-w">${esc(word.word)}</div><span class="r-cat">${esc(cat.name)}</span></div>`;
 };
 
@@ -267,15 +267,67 @@ function discuss() {
   <div class="card center starter" style="background:${COLORS[game.starter % NAV]};color:${ink(COLORS[game.starter % NAV])}"><div class="st-row">${av(game.starter, 'side')}<strong>${esc(s.name)}</strong></div></div>
   <div class="card"><ol class="ol"><li>Take turns around the circle. Each person says one clue word about the secret word.</li><li>Go around once or twice more.</li><li>Debate, vote, then reveal the imposter.</li></ol></div>
   <div class="grow"></div>
-  <button class="primary" data-a="result">Reveal the imposter${game.imposters.size > 1 ? 's' : ''}</button>`;
+  <button class="primary" data-a="to-vote">Vote for the imposter${game.imposters.size > 1 ? 's' : ''}</button>`;
+}
+
+const nImp = () => game.imposters.size;
+const caught = () => [...game.votes].every(i => game.imposters.has(i)) && game.votes.size === nImp();
+const total = i => S.scores[S.players[i].id] || 0;
+
+// Majority vote: the group agrees on who they suspect, then one person taps those names on this phone.
+function vote() {
+  const n = nImp(), v = game.votes, ready = v.size === n;
+  return `
+  <div class="toolbar"><button class="sm" data-a="back-discuss">‹ Back</button><span class="sub">${v.size} of ${n} chosen</span><span></span></div>
+  <div><h1>Majority vote</h1><p class="sub">Agree as a group, then tap ${n > 1 ? `the ${n} players` : 'the player'} most of you think ${n > 1 ? 'are the imposters' : 'is the imposter'}.</p></div>
+  <div class="group">${S.players.map((p, i) => { const on = v.has(i);
+    return `<button class="prow ${on ? 'voted' : ''}" data-a="vote" data-i="${i}">${av(i, 'badge')}<span class="pname">${esc(p.name)}</span><span class="pst">${on ? '✓ Voted' : ''}</span></button>`; }).join('')}</div>
+  <div class="grow"></div>
+  <div class="sticky"><button class="primary" style="width:100%" data-a="result" ${ready ? '' : 'disabled'}>Reveal the imposter${n > 1 ? 's' : ''}</button></div>`;
 }
 
 function result() {
+  const names = S.players.map(q => q.name), c = caught();
   return `
   <div class="hero"><img class="logo small" src="logo.webp" alt=""><h1>The reveal</h1></div>
-  ${revealBody(S.players.map(q => q.name), [...game.imposters], game.cat, game.word, game.p.m)}
+  ${impCards(names, [...game.imposters])}
+  <div class="card center verdict ${c ? 'good' : 'bad'}"><h2>${c ? 'The group found them!' : 'The group voted wrong'}</h2>
+    <p class="sub">${c ? `Voted: ${[...game.votes].map(i => esc(names[i])).join(', ')}. Now the ${nImp() > 1 ? 'imposters get' : 'imposter gets'} one guess at the word.` : `Voted: ${[...game.votes].map(i => esc(names[i])).join(', ')}.`}</p></div>
   <div class="grow"></div>
-  <button class="primary" data-a="again">Play again</button><button data-a="home">Back to home</button>`;
+  ${c ? `<button class="primary" data-a="to-steal">Imposter: guess the word</button>` : `<button class="primary" data-a="score">Show the scores</button>`}`;
+}
+
+// The imposter's last chance: pick the secret word from the category. Right guess steals the win.
+function steal() {
+  const words = [...game.cat.words].sort((a, b) => a.word.localeCompare(b.word));
+  return `
+  <div class="hero"><h1>Steal the win</h1><p class="sub">Imposter, which word was it? One guess. The category is <b>${esc(game.cat.name)}</b>.</p></div>
+  <div class="group">${words.map(w => `<button class="prow" data-a="guess" data-w="${esc(w.id)}"><span class="pname">${esc(w.word)}</span><span class="pst">›</span></button>`).join('')}</div>`;
+}
+
+// 3 points to each imposter who wins (not caught, or caught but guessed the word); 1 point to each non-imposter when the group caught them and the guess failed.
+function settle() {
+  if (game.settled) return; game.settled = true;
+  const c = caught(), stole = c && game.guess && game.guess.id === game.word.id;
+  game.outcome = !c ? 'escaped' : stole ? 'stolen' : 'caught';
+  S.players.forEach((p, i) => {
+    const pts = game.imposters.has(i) ? (game.outcome === 'caught' ? 0 : 3) : (game.outcome === 'caught' ? 1 : 0);
+    game.delta[i] = pts; if (pts) S.scores[p.id] = (S.scores[p.id] || 0) + pts;
+  });
+  save();
+}
+function score() {
+  settle();
+  const o = game.outcome, names = S.players.map(q => q.name);
+  const head = o === 'escaped' ? ['The imposter wins!', 'The group voted for the wrong player.'] : o === 'stolen' ? ['The imposter stole the win!', `They guessed “${esc(game.guess.word)}”.`] : ['The group wins!', game.guess ? `The imposter guessed “${esc(game.guess.word)}”.` : ''];
+  const order = S.players.map((_, i) => i).sort((a, b) => total(b) - total(a) || a - b);
+  return `
+  <div class="hero"><img class="logo small" src="logo.webp" alt=""><h1>${head[0]}</h1><p class="sub">${head[1]}</p></div>
+  ${wordCard(game.cat, game.word, game.p.m)}
+  <h2 class="r-label">Scoreboard</h2>
+  <div class="group">${order.map((i, r) => `<div class="prow score"><span class="rank">${r + 1}</span>${av(i, 'badge')}<span class="pname">${esc(names[i])}${game.imposters.has(i) ? ' <small>imposter</small>' : ''}</span>${game.delta[i] ? `<span class="plus">+${game.delta[i]}</span>` : ''}<strong class="tot">${total(i)}</strong></div>`).join('')}</div>
+  <div class="grow"></div>
+  <button class="primary" data-a="again">Play again</button><button data-a="home">Back to home</button><button class="sm" data-a="reset-scores">Reset scores</button>`;
 }
 
 // Scale each imposter name so it fills nearly the full width of its card (one line, wrapping only when very long).
@@ -294,7 +346,7 @@ function fitNames() {
 function render() {
   const v = view.name;
   $app.innerHTML = v === 'home' ? home() : v === 'cats' ? cats(view.q) : v === 'editor' ? editor()
-    : v === 'pass' ? pass() : v === 'discuss' ? discuss()
+    : v === 'pass' ? pass() : v === 'discuss' ? discuss() : v === 'vote' ? vote() : v === 'steal' ? steal() : v === 'score' ? score()
     : v === 'credits' ? credits() : v === 'share' ? share() : v === 'join' ? join() : v === 'mycard' ? mycard() : v === 'jresult' ? jresult() : v === 'mismatch' ? mismatch() : result();
   fitNames();
   if (view.focus) { const el = document.getElementById(view.focus); el && el.focus(); view.focus = null; }
@@ -320,7 +372,7 @@ $app.addEventListener('click', e => {
   switch (a) {
     case 'add-player': S.players.push({ id: S.nextId++, name: `Player ${S.players.length + 1}` }); break;
     case 'del-player': S.players.splice(i, 1); S.imposters = Math.min(S.imposters, maxImposters()); break;
-    case 'reset-players': return modal('This will reset all players. Are you sure?', 'Reset', () => { const d = defaults(); S.players = d.players; S.nextId = d.nextId; S.imposters = 1; save(); render(); });
+    case 'reset-players': return modal('This will reset all players. Are you sure?', 'Reset', () => { const d = defaults(); S.players = d.players; S.nextId = d.nextId; S.imposters = 1; S.scores = {}; save(); render(); });
     case 'imp-': S.imposters = Math.max(1, S.imposters - 1); break;
     case 'imp+': S.imposters = Math.min(maxImposters(), S.imposters + 1); break;
     case 't-first': S.cannotGoFirst = el.checked; break;
@@ -347,7 +399,14 @@ $app.addEventListener('click', e => {
     case 'dismiss': buzz(15); game.seen.add(game.open); game.open = null; return render();
     case 'to-discuss': return go({ name: 'discuss' });
     case 'leave': return modal('If you leave now, the round will be interrupted.', 'Leave', () => go({ name: 'home' }));
+    case 'to-vote': game.votes = new Set(); return go({ name: 'vote' });
+    case 'back-discuss': return go({ name: 'discuss' });
+    case 'vote': { const v = game.votes; v.has(i) ? v.delete(i) : (v.size < nImp() && v.add(i)); buzz(10); return render(); }
     case 'result': buzz([30, 40, 30]); return go({ name: 'result' });
+    case 'to-steal': return go({ name: 'steal' });
+    case 'guess': game.guess = game.cat.words.find(w => w.id === el.dataset.w); return go({ name: 'score' });
+    case 'score': return go({ name: 'score' });
+    case 'reset-scores': return modal('Reset all scores to 0?', 'Reset', () => { S.scores = {}; save(); render(); });
     case 'again': return startGame();
     case 'show-qr': game.qrShown = true; return go({ name: 'share', p: game.p, link: gameLink(game.p), copied: false });
     case 'back-pass': return go({ name: 'pass' });

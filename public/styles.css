@@ -112,3 +112,13 @@ img.av.side{position:absolute;left:0;top:50%;transform:translateY(-50%);width:64
 .r-imp img.av.side{left:14px}
 .card.starter{gap:6px}
 .starts-label{margin-bottom:-8px;font-size:16px}
+
+/* vote, steal, scoreboard */
+.prow.voted{background:color-mix(in srgb,var(--accent) 22%,var(--card))}.prow.voted .pst{color:var(--accent);font-weight:600}
+.verdict.good h2{color:var(--ok)}.verdict.bad h2{color:var(--err)}.verdict p{margin:0}
+.prow.score{cursor:default}.prow.score .rank{width:20px;text-align:center;color:var(--muted);font-weight:600}
+.prow.score small{color:var(--muted);font-weight:400;font-size:12px;margin-left:4px}
+.prow.score .plus{color:var(--ok);font-weight:700}.prow.score .tot{min-width:28px;text-align:right;font-size:22px}
+h2.r-label{margin:4px 0 -6px;font-size:15px}
+/* keep scrolling content from showing under the iPhone status bar when installed */
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:5;pointer-events:none}
