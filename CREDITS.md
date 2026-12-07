@@ -47,6 +47,7 @@ Picture mode uses images released to the public domain (CC0 or Public Domain Mar
 | Breakfast Foods › Bacon | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6331492/vector-sticker-public-domain-illustrations |
 | Breakfast Foods › Muffin | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6755602/png-sticker-public-domain |
 | Breakfast Foods › Toast | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6478664/vector-sticker-public-domain-illustrations |
+| Breakfast Foods › Toast (hint) | wikimedia | cc0 | Julikalucky | https://commons.wikimedia.org/wiki/File:Butter_and_Knive.jpg |
 | Breakfast Foods › Waffles | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6439824/image-vintage-public-domain-illustrations |
 | Breakfast Foods › Waffles (hint) | wikimedia | Public Domain Mark | User:Miguel Andrade | https://commons.wikimedia.org/wiki/File:Maple_syrup.jpg |
 | Buildings & Places › Pagoda | wikimedia | Public Domain Mark | — | https://commons.wikimedia.org/wiki/File:Pagoda_Reading_PA_USA.jpg |
@@ -58,6 +59,7 @@ Picture mode uses images released to the public domain (CC0 or Public Domain Mar
 | Candy › Candy cane (hint) | wikimedia | CC0 1.0 | JoyD Smiths PTMr8 | https://commons.wikimedia.org/wiki/File:Christmas_tree_at_farm.jpg |
 | Candy › Candy corn | wikimedia | Public Domain Mark | Scott Ehardt | https://commons.wikimedia.org/wiki/File:Candy_corn.jpg |
 | Candy › Chocolate bar | wikimedia | CC0 1.0 | Mx. Granger | https://commons.wikimedia.org/wiki/File:Green_and_Black%27s_dark_chocolate_bar_1.jpg |
+| Candy › Chocolate bar (hint) | wikimedia | cc0 | thecakeschool | https://commons.wikimedia.org/wiki/File:Cocoa-powder-1883108.jpg |
 | Candy › Sour worms | wikimedia | CC0 1.0 | Mx. Granger | https://commons.wikimedia.org/wiki/File:Trolli_Sour_Brite_Crawlers_gummi_worms_close_up.jpg |
 | Clothing › Jeans | wikimedia | Public Domain Mark | uploaded by Juanmak | https://commons.wikimedia.org/wiki/File:Jeans.jpg |
 | Clothing › Jeans (hint) | wikimedia | Public Domain Mark | Hedwig von Ebbel | https://commons.wikimedia.org/wiki/File:Belt_G%C3%BCrtel.jpg |
@@ -71,6 +73,7 @@ Picture mode uses images released to the public domain (CC0 or Public Domain Mar
 | Dairy & Eggs › Ice cream | wikimedia | CC0 1.0 | safaritravelplus | https://commons.wikimedia.org/wiki/File:Ice_cream_flavor.jpg |
 | Dairy & Eggs › Ice cream (hint) | wikimedia | CC0 1.0 | No-longer-here | https://commons.wikimedia.org/wiki/File:Coloured_Sprinkles_2.jpg |
 | Dairy & Eggs › Yogurt | wikimedia | Public Domain Mark | U.S. Department of Health and Human Services | https://commons.wikimedia.org/wiki/File:USDA_2026_Yogurt.png |
+| Dairy & Eggs › Yogurt (hint) | wikimedia | cc0 | சுவேதா ராமலிங்கம் | https://commons.wikimedia.org/wiki/File:Berries_28.jpg |
 | Desserts & Sweets › Gummy bears | wikimedia | Public Domain Mark | Daniel Tibi (Dti) | https://commons.wikimedia.org/wiki/File:Gummy-bear_2006-06-02.jpg |
 | Desserts & Sweets › Lollipop | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6331466/vector-sticker-public-domain-illustrations |
 | Desserts & Sweets › Lollipop (hint) | wikimedia | CC0 1.0 | Matt Brooks | https://commons.wikimedia.org/wiki/File:Candy_Cane_-_The_Noun_Project.svg |
@@ -89,10 +92,12 @@ Picture mode uses images released to the public domain (CC0 or Public Domain Mar
 | Doctor's Office › Bandage | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/7555349/png-sticker-public-domain |
 | Doctor's Office › Crutches | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6819003/png-sticker-public-domain |
 | Drinks › Iced tea | wikimedia | CC0 1.0 | j4p4n | https://commons.wikimedia.org/wiki/File:Iced_tea_color_clipart.svg |
+| Drinks › Iced tea (hint) | wikimedia | cc0 | Fumikas Sagisavas | https://commons.wikimedia.org/wiki/File:Dried_lemon_slices%F0%9F%8D%8B.jpg |
 | Fairy Tale Things › Castle tower | wikimedia | CC0 1.0 | GitHub user @viglino, Viglino contributors | https://commons.wikimedia.org/wiki/File:Castle_tower_with_battlement_and_spire_and_pennon_Pinhead_icon.svg |
 | Fairy Tale Things › Crystal ball | wikimedia | CC0 1.0 | GitHub user @ooosssay | https://commons.wikimedia.org/wiki/File:Crystal_ball_on_sphere_stand_Pinhead_icon.svg |
 | Fairy Tale Things › Crystal ball (hint) | wikimedia | CC0 1.0 | Nosferattus | https://commons.wikimedia.org/wiki/File:Tarot_cards_-_3_card_spread_with_candles.jpg |
 | Fairy Tale Things › Gingerbread man | wikimedia | CC0 1.0 | Matt Brooks | https://commons.wikimedia.org/wiki/File:Gingerbread_Man_-_The_Noun_Project.svg |
+| Fairy Tale Things › Gingerbread man (hint) | wikimedia | cc0 | Lisa Fotios | https://commons.wikimedia.org/wiki/File:Cookie_stack.jpg |
 | Fairy Tale Things › Magic wand | wikimedia | CC0 1.0 | Health Icons contributors | https://commons.wikimedia.org/wiki/File:Magic_wand_and_sparkles_Pinhead_icon.svg |
 | Fairy Tale Things › Magic wand (hint) | wikimedia | CC0 1.0 | libernauta | https://commons.wikimedia.org/wiki/File:Wizard_hat_and_wand.svg |
 | Fairy Tale Things › Pea | wikimedia | Public Domain Mark | Renee Comet (photographer) AV Number: AV-9400-4164 | https://commons.wikimedia.org/wiki/File:NCI_peas_in_pod.jpg |
@@ -107,7 +112,9 @@ Picture mode uses images released to the public domain (CC0 or Public Domain Mar
 | Famous Landmarks › Mount Fuji | rawpixel | CC0 1.0 | Miiruuku | https://www.rawpixel.com/image/11419619/mount-fuji-japan-clipart |
 | Famous Landmarks › Space Needle | wikimedia | Public Domain Mark | Jordon Kalilich | https://commons.wikimedia.org/wiki/File:Space_Needle_2011-07-04.jpg |
 | Famous Landmarks › Sydney Opera House | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/7374457/png-sticker-public-domain-illustrations |
+| Famous Landmarks › Sydney Opera House (hint) | wikimedia | cc0 | WMrapids | https://commons.wikimedia.org/wiki/File:Harbor_Springs,_Michigan.jpg |
 | Fantasy Creatures › Unicorn | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6266999/png-public-domain-black |
+| Fantasy Creatures › Unicorn (hint) | wikimedia | pdm | George Washington Wilson / Adam Cuerden | https://commons.wikimedia.org/wiki/File:Edinburgh_Castle_from_Grass_Market.jpg |
 | Fast Food › Cheeseburger | wikimedia | Public Domain Mark | Renee Comet (photographer) | https://commons.wikimedia.org/wiki/File:Cheeseburger.jpg |
 | Fast Food › Cheeseburger (hint) | wikimedia | Public Domain Mark | Renee Comet (photographer) | https://commons.wikimedia.org/wiki/File:Pickle.jpg |
 | Fast Food › French fries | wikimedia | CC0 1.0 | StockSnap | https://commons.wikimedia.org/wiki/File:French_Fries.JPG |
@@ -148,6 +155,7 @@ Picture mode uses images released to the public domain (CC0 or Public Domain Mar
 | Furniture › Armchair | wikimedia | Public Domain Mark | Pearson Scott Foresman | https://commons.wikimedia.org/wiki/File:Armchair_(PSF).png |
 | Furniture › Sofa | wikimedia | CC0 1.0 | John Henry Belter | https://commons.wikimedia.org/wiki/File:Sofa_MET_DP221862.jpg |
 | Games & Pastimes › Dominoes | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6525573/png-sticker-public-domain |
+| Games & Pastimes › Dominoes (hint) | wikimedia | cc0 | CyrilKato | https://commons.wikimedia.org/wiki/File:Chess_black_bishop.svg |
 | Games & Pastimes › Jigsaw puzzle | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6588454/image-public-domain-blue-pink |
 | Garden & Yard › Picket fence | wikimedia | CC0 1.0 | Maki contributors | https://commons.wikimedia.org/wiki/File:Picket_fence_Pinhead_icon.svg |
 | Garden & Yard › Rake | wikimedia | Public Domain Mark | Unknown authorUnknown author | https://commons.wikimedia.org/wiki/File:Rake.jpg |
@@ -173,14 +181,18 @@ Picture mode uses images released to the public domain (CC0 or Public Domain Mar
 | Household Pets › Puppy | wikimedia | CC0 1.0 | no name provided | https://commons.wikimedia.org/wiki/File:Puppy_filtered.jpg |
 | Household Pets › Puppy (hint) | wikimedia | CC0 1.0 | GitHub user @wmisener, Quincy Morgan | https://commons.wikimedia.org/wiki/File:Tennis_ball_Pinhead_icon.svg |
 | Household Pets › Siamese cat | wikimedia | CC0 1.0 | Aquinassixthway | https://commons.wikimedia.org/wiki/File:Siamese_cat_HD.jpg |
+| Household Pets › Siamese cat (hint) | wikimedia | pdm | Booyabazooka | https://commons.wikimedia.org/wiki/File:Color_icon_blue.svg |
 | Household Pets › Tabby cat | wikimedia | CC0 1.0 | AdinaVoicu | https://commons.wikimedia.org/wiki/File:Tabby_cat_with_blue_eyes-3336579.jpg |
+| Household Pets › Tabby cat (hint) | wikimedia | cc0 | Alex Kard | https://commons.wikimedia.org/wiki/File:Mouse_in_snow.jpg |
 | In a Backpack › Eraser | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6588488/png-sticker-public-domain |
 | In a Backpack › Glue stick | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/11728613/image-collage-cartoon-logo |
+| In a Backpack › Glue stick (hint) | wikimedia | pdm | Photo: User:FA2010 | https://commons.wikimedia.org/wiki/File:Scrapbook_old_Womens_Museum.jpg |
 | In a Backpack › Notebook | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/8705228/png-paper-people |
 | In a Backpack › Notebook (hint) | wikimedia | Public Domain Mark | Rfc1394 | https://commons.wikimedia.org/wiki/File:Paper_450x450.jpg |
 | In a Backpack › Scissors | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/7555333/png-sticker-public-domain |
 | In a Backpack › Scissors (hint) | wikimedia | Public Domain Mark | Rfc1394 | https://commons.wikimedia.org/wiki/File:Paper_450x450.jpg |
 | In a Backpack › Sunglasses | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6779924/png-sticker-public-domain |
+| In a Backpack › Sunglasses (hint) | wikimedia | cc0 | Maki contributors | https://commons.wikimedia.org/wiki/File:Beach_umbrella_in_ground_Pinhead_icon.svg |
 | In a Backpack › Wallet | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/10164464/png-paper-cartoon |
 | In a Backpack › Water bottle | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/9007646/png-white-background-people |
 | Instruments › Bongos | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6442149/png-sticker-public-domain |
@@ -193,6 +205,7 @@ Picture mode uses images released to the public domain (CC0 or Public Domain Mar
 | Italian Food › Spaghetti | wikimedia | Public Domain Mark | — | https://commons.wikimedia.org/wiki/File:Spaghetti-prepared.jpg |
 | Italian Food › Spaghetti (hint) | wikimedia | CC0 1.0 | Quincy Morgan | https://commons.wikimedia.org/wiki/File:Fork_Pinhead_icon.svg |
 | Kitchen Gadgets › Cheese grater | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6780034/png-sticker-public-domain |
+| Kitchen Gadgets › Cheese grater (hint) | wikimedia | cc0 | Benoît Prieur | https://commons.wikimedia.org/wiki/File:Parmesan_-_Thil_3.jpg |
 | Kitchen Gadgets › Coffee maker | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/7372063/png-sticker-public-domain-illustrations |
 | Kitchen Gadgets › Coffee maker (hint) | wikimedia | Public Domain Mark | Eedo Bee at en.wikipedia | https://commons.wikimedia.org/wiki/File:Croissant_rising.jpg |
 | Kitchen Gadgets › Cutting board | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6772551/png-sticker-public-domain |
@@ -209,6 +222,7 @@ Picture mode uses images released to the public domain (CC0 or Public Domain Mar
 | Landforms › Swamp | wikimedia | CC0 1.0 | NC Wetlands | https://commons.wikimedia.org/wiki/File:Swamp_in_Columbus_County.jpg |
 | Landforms › Swamp (hint) | wikimedia | CC0 1.0 | Zygy | https://commons.wikimedia.org/wiki/File:Alligator_mississippiensis_113744549.jpg |
 | Office Life › Clipboard | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/10102242/png-white-background-paper |
+| Office Life › Clipboard (hint) | wikimedia | cc0 | Clker-Free-Vector-Images on pixabay | https://commons.wikimedia.org/wiki/File:Checklist-icon.svg |
 | Office Life › Envelope | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6638523/png-sticker-vintage |
 | Office Life › Paper clip | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6430259/vector-sticker-public-domain-illustrations |
 | Office Life › Paper clip (hint) | wikimedia | Public Domain Mark | OFFset32 at Polish Wikipedia | https://commons.wikimedia.org/wiki/File:Stapler_%22Delfin%22_1.jpg |
@@ -245,6 +259,7 @@ Picture mode uses images released to the public domain (CC0 or Public Domain Mar
 | Rocks & Gems › Diamond | wikimedia | CC0 1.0 | Kurt Kaiser | https://commons.wikimedia.org/wiki/File:Diamond_Icon_Transparent.png |
 | Rocks & Gems › Diamond (hint) | wikimedia | CC0 1.0 | Unknown authorUnknown author | https://commons.wikimedia.org/wiki/File:Ring,_Mughal_India,_18th_century.jpg |
 | Science Lab › Battery | wikimedia | CC0 1.0 | Kyreb | https://commons.wikimedia.org/wiki/File:Battery_icons.png |
+| Science Lab › Battery (hint) | wikimedia | cc0 | Mohanraj55 | https://commons.wikimedia.org/wiki/File:Charger_image.jpg |
 | Science Lab › Magnifying glass | wikimedia | CC0 1.0 | AlphaZeta | https://commons.wikimedia.org/wiki/File:Magnifying_glass_icon_mgx2.svg |
 | Science Lab › Petri dish | wikimedia | CC0 1.0 | Timothy Dilich | https://commons.wikimedia.org/wiki/File:Petri_Dish_-_The_Noun_Project.svg |
 | Science Lab › Petri dish (hint) | wikimedia | CC0 1.0 | Claude Siméon Passemant | https://commons.wikimedia.org/wiki/File:Microscope_MET_DP108688.jpg |
@@ -254,11 +269,14 @@ Picture mode uses images released to the public domain (CC0 or Public Domain Mar
 | Sea Creatures › Sea turtle | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6506063/png-sticker-vintage |
 | Sea Creatures › Sea turtle (hint) | wikimedia | Public Domain Mark | National Oceanic and Atmospheric Administration (NOAA) Florida Keys National Mar | https://commons.wikimedia.org/wiki/File:Coral_spur_Molasses_Reef.png |
 | Sea Creatures › Shark | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/7662131/png-people-cartoon |
+| Sea Creatures › Shark (hint) | wikimedia | cc0 | Chelsey Horne | https://commons.wikimedia.org/wiki/File:Surfboard_technology.jpg |
 | Sea Creatures › Starfish | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6286832/png-public-domain-blue |
+| Sea Creatures › Starfish (hint) | wikimedia | pdm | Unidentified NOAA photographer | https://commons.wikimedia.org/wiki/File:Coral_reef_with_healthy_corals_and_corals_with_signs_of_bleaching.png |
 | Snacks › Nachos | wikimedia | CC0 1.0 | j4p4n @ OpenClipart.org | https://commons.wikimedia.org/wiki/File:Guacamole-dip-nachos-openclipart-j4p4n-321378.svg |
 | Snacks › Peanut butter | wikimedia | Public Domain Mark | Evan-Amos | https://commons.wikimedia.org/wiki/File:Peanut-Butter-Jelly-Sandwich.jpg |
 | Snacks › Peanut butter (hint) | wikimedia | CC0 1.0 | SutKartonu | https://commons.wikimedia.org/wiki/File:Jelly_Dessert_Shaped_in_Bundt_Pan.jpg |
 | Snacks › Potato chips | wikimedia | Public Domain Mark | Evan-Amos          for those who dont know, this guy wrote this | https://commons.wikimedia.org/wiki/File:Potato-Chips.jpg |
+| Snacks › Potato chips (hint) | wikimedia | cc0 | — | https://commons.wikimedia.org/wiki/File:Bowl_MET_cop0394s1.jpg |
 | Snacks › Trail mix | wikimedia | CC0 1.0 | Evan-Amos | https://commons.wikimedia.org/wiki/File:Planters-Trail-Mix.jpg |
 | Snacks › Trail mix (hint) | wikimedia | CC0 1.0 | Daderot | https://commons.wikimedia.org/wiki/File:Raisins_-_Massachusetts.jpg |
 | Space › Telescope | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6772444/png-sticker-public-domain |
@@ -275,11 +293,15 @@ Picture mode uses images released to the public domain (CC0 or Public Domain Mar
 | Tools & Workshop › Anvil | wikimedia | CC0 1.0 | Quincy Morgan, Temaki contributors | https://commons.wikimedia.org/wiki/File:Anvil_Pinhead_icon.svg |
 | Tools & Workshop › Glue gun | wikimedia | Public Domain Mark | Evan-Amos | https://commons.wikimedia.org/wiki/File:Stanley-Hot-Glue-Gun-GR35K.jpg |
 | Tools & Workshop › Hammer | wikimedia | CC0 1.0 | Quincy Morgan | https://commons.wikimedia.org/wiki/File:Hammer_Pinhead_icon.svg |
+| Tools & Workshop › Hammer (hint) | wikimedia | cc0 | Bart Lumber | https://commons.wikimedia.org/wiki/File:Wood_planks_1111.jpg |
 | Tools & Workshop › Ladder | wikimedia | CC0 1.0 | Quincy Morgan | https://commons.wikimedia.org/wiki/File:Ladder_Pinhead_icon.svg |
+| Tools & Workshop › Ladder (hint) | wikimedia | cc0 | Jebulon | https://commons.wikimedia.org/wiki/File:B%C3%B8rsen_dragon_spire_roofs_Copenhagen_Denmark.jpg |
 | Tools & Workshop › Paintbrush | wikimedia | CC0 1.0 | OpenHistoricalMap contributors | https://commons.wikimedia.org/wiki/File:Paintbrush_Pinhead_icon.svg |
+| Tools & Workshop › Paintbrush (hint) | wikimedia | pdm | (Mrs Scarborough) | https://commons.wikimedia.org/wiki/File:Tripod_easel.jpg |
 | Tools & Workshop › Toolbox | wikimedia | CC0 1.0 | Temaki contributors | https://commons.wikimedia.org/wiki/File:Toolbox_Pinhead_icon.svg |
 | Tools & Workshop › Toolbox (hint) | wikimedia | CC0 1.0 | Mx. Granger | https://commons.wikimedia.org/wiki/File:Three_padlocks.jpg |
 | Tools & Workshop › Wrench | wikimedia | CC0 1.0 | Maki contributors | https://commons.wikimedia.org/wiki/File:Wrench_Pinhead_icon.svg |
+| Tools & Workshop › Wrench (hint) | wikimedia | pdm | MH | https://commons.wikimedia.org/wiki/File:Nut-hardware.jpg |
 | Toys & Playground › Teddy bear | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6613091/png-sticker-vintage |
 | Toys & Playground › Toy train | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6290189/png-sticker-public-domain |
 | Toys & Playground › Toy train (hint) | wikimedia | CC0 1.0 | jay mantri | https://commons.wikimedia.org/wiki/File:Tunnel_(Tumblr).jpg |
@@ -287,7 +309,9 @@ Picture mode uses images released to the public domain (CC0 or Public Domain Mar
 | Toys & Playground › Yo-yo | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6538244/png-sticker-public-domain |
 | Trees & Plants › Palm tree | wikimedia | CC0 1.0 | Kih Denis | https://commons.wikimedia.org/wiki/File:Ready_Palm_tree.jpg |
 | Trees & Plants › Venus flytrap | wikimedia | CC0 1.0 | Deltapug | https://commons.wikimedia.org/wiki/File:Venus_flytrap_in_pot.jpg |
+| Trees & Plants › Venus flytrap (hint) | wikimedia | pdm | UnknownUnknown , Leipzig ; Berlin ; Wien : F.A. Brockhaus | https://commons.wikimedia.org/wiki/File:Carnivorous_plant.jpg |
 | Vehicles › Ambulance | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6483922/png-sticker-public-domain |
+| Vehicles › Ambulance (hint) | wikimedia | pdm | Tomasz Sienicki [user: tsca, mail: tomasz.sienicki at gmail.com] | https://commons.wikimedia.org/wiki/File:Hospital_room_ubt.jpeg |
 | Vehicles › Cargo ship | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/10103938/png-white-background-people |
 | Vehicles › Cargo ship (hint) | wikimedia | CC0 1.0 | Syced | https://commons.wikimedia.org/wiki/File:Crane_in_Shirokandai.jpg |
 | Vehicles › Helicopter | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6442285/png-sticker-public-domain |
@@ -306,7 +330,9 @@ Picture mode uses images released to the public domain (CC0 or Public Domain Mar
 | Weather & Seasons › Snowflake (hint) | wikimedia | CC0 1.0 | Liilia Moroz | https://commons.wikimedia.org/wiki/File:Estonian_traditional_mittens.jpg |
 | Weather & Seasons › Thunderstorm | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/9069269/vector-cloud-sky-logo |
 | Wild Animals › Elephant | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/8786935/png-people-cartoon |
+| Wild Animals › Elephant (hint) | wikimedia | cc0 | Kurtkaiser | https://commons.wikimedia.org/wiki/File:Circus_tent_right_side.png |
 | Wild Animals › Giraffe | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/7278277/png-sticker-public-domain-illustrations |
+| Wild Animals › Giraffe (hint) | wikimedia | pdm | Wilson44691 | https://commons.wikimedia.org/wiki/File:Acacia_Negev.JPG |
 | Wild Animals › Hippo | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6780215/image-public-domain-blue-illustrations |
 | Wild Animals › Kangaroo | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/6755459/png-sticker-public-domain |
 | Wild Animals › Koala | rawpixel | CC0 1.0 | — | https://www.rawpixel.com/image/10107884/png-people-cartoon |
@@ -322,6 +348,4 @@ Picture mode uses images released to the public domain (CC0 or Public Domain Mar
 | Wild West › Stagecoach | wikimedia | CC0 1.0 | NPS contributors | https://commons.wikimedia.org/wiki/File:Stagecoach_Pinhead_icon.svg |
 | Winter Fun › Candle | wikimedia | CC0 1.0 | ViajeroExtraviado | https://commons.wikimedia.org/wiki/File:Candle-Vela.jpg |
 | Winter Fun › Igloo | wikimedia | Public Domain Mark | Igloo.png: unknown
-derivative work: Wine Guy (talk)
-new version: Юкатан | https://commons.wikimedia.org/wiki/File:Igloo_icon.svg |
 | Winter Fun › Snow globe | wikimedia | CC0 1.0 | Matt Brooks | https://commons.wikimedia.org/wiki/File:Snow_Globe_-_The_Noun_Project.svg |
