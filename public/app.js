@@ -297,18 +297,19 @@ function result() {
   ${c ? `<button class="primary" data-a="to-steal">Imposter: guess the word</button>` : `<button class="primary" data-a="score">Show the scores</button>`}`;
 }
 
-// The imposter's last chance: pick the secret word from the category. Right guess steals the win.
+// The imposter's last chance: they say their guess out loud and the group, who know the word, taps whether it was right.
 function steal() {
-  const words = [...game.cat.words].sort((a, b) => a.word.localeCompare(b.word));
   return `
-  <div class="hero"><h1>Steal the win</h1><p class="sub">Imposter, which word was it? One guess. The category is <b>${esc(game.cat.name)}</b>.</p></div>
-  <div class="group">${words.map(w => `<button class="prow" data-a="guess" data-w="${esc(w.id)}"><span class="pname">${esc(w.word)}</span><span class="pst">›</span></button>`).join('')}</div>`;
+  <div class="hero"><h1>Steal the win</h1><p class="sub">${nImp() > 1 ? 'Imposters, talk it over and say one guess' : 'Imposter, say your guess'} out loud. The category is <b>${esc(game.cat.name)}</b>.</p></div>
+  <div class="grow"></div>
+  <p class="sub center">Everyone else: was the guess right?</p>
+  <button class="primary" data-a="guess" data-ok="1">Guessed right</button><button data-a="guess" data-ok="0">Guessed wrong</button>`;
 }
 
 // 3 points to each imposter who wins (not caught, or caught but guessed the word); 1 point to each non-imposter when the group caught them and the guess failed.
 function settle() {
   if (game.settled) return; game.settled = true;
-  const c = caught(), stole = c && game.guess && game.guess.id === game.word.id;
+  const c = caught(), stole = c && game.guess === true;
   game.outcome = !c ? 'escaped' : stole ? 'stolen' : 'caught';
   S.players.forEach((p, i) => {
     const pts = game.imposters.has(i) ? (game.outcome === 'caught' ? 0 : 3) : (game.outcome === 'caught' ? 1 : 0);
@@ -319,7 +320,7 @@ function settle() {
 function score() {
   settle();
   const o = game.outcome, names = S.players.map(q => q.name);
-  const head = o === 'escaped' ? ['The imposter wins!', 'The group voted for the wrong player.'] : o === 'stolen' ? ['The imposter stole the win!', `They guessed “${esc(game.guess.word)}”.`] : ['The group wins!', game.guess ? `The imposter guessed “${esc(game.guess.word)}”.` : ''];
+  const head = o === 'escaped' ? ['The imposter wins!', 'The group voted for the wrong player.'] : o === 'stolen' ? ['The imposter stole the win!', 'They guessed the word.'] : ['The group wins!', 'The imposter guessed wrong.'];
   const order = S.players.map((_, i) => i).sort((a, b) => total(b) - total(a) || a - b);
   return `
   <div class="hero"><img class="logo small" src="logo.webp" alt=""><h1>${head[0]}</h1><p class="sub">${head[1]}</p></div>
@@ -404,7 +405,7 @@ $app.addEventListener('click', e => {
     case 'vote': { const v = game.votes; v.has(i) ? v.delete(i) : (v.size < nImp() && v.add(i)); buzz(10); return render(); }
     case 'result': buzz([30, 40, 30]); return go({ name: 'result' });
     case 'to-steal': return go({ name: 'steal' });
-    case 'guess': game.guess = game.cat.words.find(w => w.id === el.dataset.w); return go({ name: 'score' });
+    case 'guess': game.guess = el.dataset.ok === '1'; return go({ name: 'score' });
     case 'score': return go({ name: 'score' });
     case 'reset-scores': return modal('Reset all scores to 0?', 'Reset', () => { S.scores = {}; save(); render(); });
     case 'again': return startGame();
