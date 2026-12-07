@@ -101,6 +101,19 @@ function openFromHash() {
   try { enterJoin(dec(m[1])); return true; } catch { return false; }
 }
 
+// Already running as an installed app (home-screen icon)? Then the install help is hidden.
+const installed = () => navigator.standalone === true || !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+const isAndroid = () => /android/i.test(navigator.userAgent);
+function install() {
+  const ios = ['iPhone or iPad', 'Open this page in <b>Safari</b>.', 'Tap the <b>⋯ More</b> button next to the address bar (on older versions, the <b>Share</b> button <span class="inl">⬆︎</span> at the bottom), then tap <b>Share</b>.', 'Scroll down and tap <b>Add to Home Screen</b>. If you don’t see it, tap <b>View More</b> first.', 'Leave <b>Open as Web App</b> switched on, then tap <b>Add</b>.', 'Open Imposter from your Home Screen.'];
+  const and = ['Android', 'Open this page in <b>Chrome</b>.', 'Tap the <b>⋮ menu</b> at the top right.', 'Tap <b>Add to Home screen</b>, then <b>Install</b> (some versions say <b>Install app</b>).', 'Confirm with <b>Install</b> or <b>Add</b>.', 'Open Imposter from your Home screen or app drawer.'];
+  const card = ([t, ...steps]) => `<div class="card"><h2>${t}</h2><ol class="ol">${steps.map(x => `<li>${x}</li>`).join('')}</ol></div>`;
+  return `
+  <div class="toolbar"><button class="sm" data-a="home">‹ Back</button><h2>Install the app</h2><span></span></div>
+  <p class="sub">Installing gives Imposter its own icon, full screen, and lets it work offline.</p>
+  ${isAndroid() ? card(and) + card(ios) : card(ios) + card(and)}`;
+}
+
 function home() {
   const n = S.players.length, many = S.selected.length, ok = canStart(), pics = picCount();
   return `
@@ -120,6 +133,7 @@ function home() {
     <label class="row"><span>Picture mode<small class="sub" style="display:block">Show a picture of the word for early readers</small></span><input class="switch" type="checkbox" data-a="t-pic" ${S.pictureMode ? 'checked' : ''} ${pics ? '' : 'disabled'}></label>
     <label class="row"><span>Haptic feedback</span><input class="switch" type="checkbox" data-a="t-hap" ${S.haptics ? 'checked' : ''}></label></div>
   <div class="sticky"><button class="primary" style="width:100%" data-a="start" ${ok ? '' : 'disabled'}>Start</button>${S.pictureMode && !ok ? '<p class="sub center" style="margin:8px 0 0">Pick at least one category that has pictures.</p>' : ''}</div>
+  ${installed() ? '' : '<button class="link" data-a="install">Install as an app</button>'}
   ${pics && S.pictureMode ? '<button class="link" data-a="credits">Picture credits</button>' : ''}`;
 }
 
@@ -348,7 +362,7 @@ function render() {
   const v = view.name;
   $app.innerHTML = v === 'home' ? home() : v === 'cats' ? cats(view.q) : v === 'editor' ? editor()
     : v === 'pass' ? pass() : v === 'discuss' ? discuss() : v === 'vote' ? vote() : v === 'steal' ? steal() : v === 'score' ? score()
-    : v === 'credits' ? credits() : v === 'share' ? share() : v === 'join' ? join() : v === 'mycard' ? mycard() : v === 'jresult' ? jresult() : v === 'mismatch' ? mismatch() : result();
+    : v === 'install' ? install() : v === 'credits' ? credits() : v === 'share' ? share() : v === 'join' ? join() : v === 'mycard' ? mycard() : v === 'jresult' ? jresult() : v === 'mismatch' ? mismatch() : result();
   fitNames();
   if (view.focus) { const el = document.getElementById(view.focus); el && el.focus(); view.focus = null; }
 }
@@ -382,6 +396,7 @@ $app.addEventListener('click', e => {
     case 't-hap': S.haptics = el.checked; break;
     case 't-pic': S.pictureMode = el.checked; break;
     case 'credits': return go({ name: 'credits' });
+    case 'install': return go({ name: 'install' });
     case 'start': if (!canStart()) return; save(); return startGame();
     case 'cats': return go({ name: 'cats', q: '' });
     case 'home': save(); return go({ name: 'home' });
