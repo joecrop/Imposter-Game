@@ -17,7 +17,7 @@ let CATS = [], IMG = {};   // IMG: 'categoryId/wordId' -> picture info (public-d
 const defaults = () => ({
   players: ['Player 1','Player 2','Player 3'].map((name, i) => ({ id: i + 1, name })), nextId: 4,
   imposters: 1, selected: null, custom: [],   // null = select all categories once loaded
-  showCategory: true, showHint: true, cannotGoFirst: false, haptics: true, pictureMode: false, scores: {},
+  showCategory: true, showHint: true, cannotGoFirst: false, haptics: true, pictureMode: false, scores: {}, history: [], surprise: false,
 });
 let S = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY) || '{}'));
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
@@ -54,7 +54,7 @@ function makePayload() {
   const sel = new Set(S.selected), k = CATS.map((c, i) => sel.has(c.id) ? i : -1).filter(i => i >= 0);
   const x = S.custom.filter(c => sel.has(c.id) && c.words.length).map(c => ({ n: c.name, w: c.words.map(w => [w.word, w.hint || '']) }));
   const seed = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => ALPHA[b % 32]).join('');
-  return { v: 1, s: seed, n: S.players.map((p, i) => p.name.trim() || `Player ${i + 1}`), i: Math.min(S.imposters, maxImposters()),
+  return { v: 1, s: seed, n: S.players.map((p, i) => p.name.trim() || `Player ${i + 1}`), i: S.surprise ? rnd(maxImposters() + 1) : Math.min(S.imposters, maxImposters()),
     c: +S.showCategory, h: +S.showHint, f: +S.cannotGoFirst, k: k.length === CATS.length ? null : k, x, m: +S.pictureMode, d: dataSig() };
 }
 function dealGame(p) {
@@ -85,7 +85,7 @@ const preload = e => { if (e) new Image().src = imgUrl(e); };
 
 function startGame() {   // one game; players reveal on this phone, on their own phone via QR, or both
   const p = makePayload(), g = dealGame(p);
-  game = { ...g, p, seen: new Set(), open: null, qrShown: false, votes: new Set(), guess: null, settled: false, delta: {} };
+  game = { ...g, p, seen: new Set(), open: null, qrShown: false, votes: new Set(), none: false, sur: S.surprise, shared: false, guess: null, settled: false, delta: {} };
   if (p.m) { const pe = g.word.id && imgOf(g.cat.id, g.word.id); preload(pe); preload(pe && pe.h); }
   go({ name: 'pass' });
 }
@@ -123,9 +123,10 @@ function home() {
       <input type="text" value="${esc(p.name)}" data-a="rename" data-i="${i}" maxlength="24">
       <button class="sm danger" data-a="del-player" data-i="${i}" ${n <= MIN_PLAYERS ? 'disabled' : ''}>✕</button></div>`).join('')}
     <button data-a="add-player" ${n >= MAX_PLAYERS ? 'disabled' : ''}>＋ Add player</button></div>
-  <div class="card"><div class="row"><h2>Imposters</h2><div class="stepper">
+  <div class="card"><div class="row"><h2>Imposters</h2>${S.surprise ? `<span class="sub">Random, 0 to ${maxImposters()}</span>` : `<div class="stepper">
     <button data-a="imp-" ${S.imposters <= 1 ? 'disabled' : ''}>−</button><b>${Math.min(S.imposters, maxImposters())}</b>
-    <button data-a="imp+" ${S.imposters >= maxImposters() ? 'disabled' : ''}>＋</button></div></div>
+    <button data-a="imp+" ${S.imposters >= maxImposters() ? 'disabled' : ''}>＋</button></div>`}</div>
+    <label class="row"><span>Surprise me<small class="sub" style="display:block">Random number of imposters, maybe none</small></span><input class="switch" type="checkbox" data-a="t-surprise" ${S.surprise ? 'checked' : ''}></label>
     <label class="row"><span>Imposter never starts</span><input class="switch" type="checkbox" data-a="t-first" ${S.cannotGoFirst ? 'checked' : ''}></label></div>
   <div class="card"><div class="row"><h2>Categories</h2><button class="sm" data-a="cats">${many} selected ›</button></div>
     <label class="row"><span>Show the category</span><input class="switch" type="checkbox" data-a="t-cat" ${S.showCategory ? 'checked' : ''}></label>
@@ -133,6 +134,7 @@ function home() {
     <label class="row"><span>Picture mode<small class="sub" style="display:block">Show a picture of the word for early readers</small></span><input class="switch" type="checkbox" data-a="t-pic" ${S.pictureMode ? 'checked' : ''} ${pics ? '' : 'disabled'}></label>
     <label class="row"><span>Haptic feedback</span><input class="switch" type="checkbox" data-a="t-hap" ${S.haptics ? 'checked' : ''}></label></div>
   <div class="sticky"><button class="primary" style="width:100%" data-a="start" ${ok ? '' : 'disabled'}>Start</button>${S.pictureMode && !ok ? '<p class="sub center" style="margin:8px 0 0">Pick at least one category that has pictures.</p>' : ''}</div>
+  ${S.history.length ? '<button class="link" data-a="history" data-from="home">Scores &amp; round history</button>' : ''}
   ${installed() ? '' : '<button class="link" data-a="install">Install as an app</button>'}
   ${pics && S.pictureMode ? '<button class="link" data-a="credits">Picture credits</button>' : ''}`;
 }
@@ -285,30 +287,36 @@ function discuss() {
 }
 
 const nImp = () => game.imposters.size;
-const caught = () => [...game.votes].every(i => game.imposters.has(i)) && game.votes.size === nImp();
+const caught = () => game.votes.size === nImp() && [...game.votes].every(i => game.imposters.has(i));   // the vote matches the imposters exactly (an empty vote matches "no imposter")
 const total = i => S.scores[S.players[i].id] || 0;
 
 // Majority vote: the group agrees on who they suspect, then one person taps those names on this phone.
 function vote() {
-  const n = nImp(), v = game.votes, ready = v.size === n;
+  const n = nImp(), v = game.votes, sur = game.sur;
+  const ready = sur ? v.size > 0 || game.none : v.size === n;
   return `
-  <div class="toolbar"><button class="sm" data-a="back-discuss">‹ Back</button><span class="sub">${v.size} of ${n} chosen</span><span></span></div>
-  <div><h1>Majority vote</h1><p class="sub">Agree as a group, then tap ${n > 1 ? `the ${n} players` : 'the player'} most of you think ${n > 1 ? 'are the imposters' : 'is the imposter'}.</p></div>
+  <div class="toolbar"><button class="sm" data-a="back-discuss">‹ Back</button><span class="sub">${sur ? `${v.size} chosen` : `${v.size} of ${n} chosen`}</span><span></span></div>
+  <div><h1>Majority vote</h1><p class="sub">${sur ? 'Agree as a group, then tap everyone you think is an imposter, or say there is no imposter.' : `Agree as a group, then tap ${n > 1 ? `the ${n} players` : 'the player'} most of you think ${n > 1 ? 'are the imposters' : 'is the imposter'}.`}</p></div>
   <div class="group">${S.players.map((p, i) => { const on = v.has(i);
-    return `<button class="prow ${on ? 'voted' : ''}" data-a="vote" data-i="${i}">${av(i, 'badge')}<span class="pname">${esc(p.name)}</span><span class="pst">${on ? '✓ Voted' : ''}</span></button>`; }).join('')}</div>
+    return `<button class="prow ${on ? 'voted' : ''}" data-a="vote" data-i="${i}">${av(i, 'badge')}<span class="pname">${esc(p.name)}</span><span class="pst">${on ? '✓ Voted' : ''}</span></button>`; }).join('')}
+    ${sur ? `<button class="prow ${game.none ? 'voted' : ''}" data-a="vote-none"><span class="pname">Nobody, there is no imposter</span><span class="pst">${game.none ? '✓ Voted' : ''}</span></button>` : ''}</div>
   <div class="grow"></div>
-  <div class="sticky"><button class="primary" style="width:100%" data-a="result" ${ready ? '' : 'disabled'}>Reveal the imposter${n > 1 ? 's' : ''}</button></div>`;
+  <div class="sticky"><button class="primary" style="width:100%" data-a="result" ${ready ? '' : 'disabled'}>${sur ? 'Reveal' : `Reveal the imposter${n > 1 ? 's' : ''}`}</button></div>`;
 }
 
 function result() {
-  const names = S.players.map(q => q.name), c = caught();
+  const names = S.players.map(q => q.name), c = caught(), n = nImp();
+  const voted = game.votes.size ? [...game.votes].map(i => esc(names[i])).join(', ') : 'nobody';
+  const [title, text, next] = n === 0
+    ? (c ? ['The group was right!', 'There was no imposter. Everyone knew the word.', 'score'] : ['Wrong, nobody was bluffing', `The group accused ${voted}, but there was no imposter.`, 'score'])
+    : c ? ['The group found them!', `Voted: ${voted}. Now the ${n > 1 ? 'imposters get' : 'imposter gets'} one guess at the word.`, 'steal']
+        : ['The group voted wrong', `Voted: ${voted}.`, 'score'];
   return `
   <div class="hero"><img class="logo small" src="logo.webp" alt=""><h1>The reveal</h1></div>
   ${impCards(names, [...game.imposters])}
-  <div class="card center verdict ${c ? 'good' : 'bad'}"><h2>${c ? 'The group found them!' : 'The group voted wrong'}</h2>
-    <p class="sub">${c ? `Voted: ${[...game.votes].map(i => esc(names[i])).join(', ')}. Now the ${nImp() > 1 ? 'imposters get' : 'imposter gets'} one guess at the word.` : `Voted: ${[...game.votes].map(i => esc(names[i])).join(', ')}.`}</p></div>
+  <div class="card center verdict ${c ? 'good' : 'bad'}"><h2>${title}</h2><p class="sub">${text}</p></div>
   <div class="grow"></div>
-  ${c ? `<button class="primary" data-a="to-steal">Imposter: guess the word</button>` : `<button class="primary" data-a="score">Show the scores</button>`}`;
+  ${next === 'steal' ? `<button class="primary" data-a="to-steal">Imposter: guess the word</button>` : `<button class="primary" data-a="score">Show the scores</button>`}`;
 }
 
 // The imposter's last chance: they say their guess out loud and the group, who know the word, taps whether it was right.
@@ -321,28 +329,46 @@ function steal() {
 }
 
 // 3 points to each imposter who wins (not caught, or caught but guessed the word); 1 point to each non-imposter when the group caught them and the guess failed.
+// No imposter this round: everyone gets 1 point if the group correctly said so.
+const OUTCOME = { escaped: 'Imposter escaped', stolen: 'Imposter stole the win', caught: 'Group caught the imposter', nobody: 'No imposter, group was right', wrong0: 'No imposter, group was wrong' };
 function settle() {
   if (game.settled) return; game.settled = true;
   const c = caught(), stole = c && game.guess === true;
-  game.outcome = !c ? 'escaped' : stole ? 'stolen' : 'caught';
+  game.outcome = nImp() === 0 ? (c ? 'nobody' : 'wrong0') : !c ? 'escaped' : stole ? 'stolen' : 'caught';
   S.players.forEach((p, i) => {
-    const pts = game.imposters.has(i) ? (game.outcome === 'caught' ? 0 : 3) : (game.outcome === 'caught' ? 1 : 0);
+    const pts = game.outcome === 'nobody' ? 1 : game.outcome === 'wrong0' ? 0 : game.imposters.has(i) ? (game.outcome === 'caught' ? 0 : 3) : (game.outcome === 'caught' ? 1 : 0);
     game.delta[i] = pts; if (pts) S.scores[p.id] = (S.scores[p.id] || 0) + pts;
   });
+  S.history.push({ w: game.word.word, c: game.cat.name, o: game.outcome, imps: [...game.imposters].map(i => S.players[i].name), pts: S.players.filter((_, i) => game.delta[i]).map((p, _, a) => [p.name, game.delta[S.players.indexOf(p)]]) });
+  if (S.history.length > 60) S.history.shift();
   save();
 }
+const board = () => S.players.map((_, i) => i).sort((a, b) => total(b) - total(a) || a - b);
 function score() {
   settle();
   const o = game.outcome, names = S.players.map(q => q.name);
-  const head = o === 'escaped' ? ['The imposter wins!', 'The group voted for the wrong player.'] : o === 'stolen' ? ['The imposter stole the win!', 'They guessed the word.'] : ['The group wins!', 'The imposter guessed wrong.'];
-  const order = S.players.map((_, i) => i).sort((a, b) => total(b) - total(a) || a - b);
+  const head = { escaped: ['The imposter wins!', 'The group voted for the wrong player.'], stolen: ['The imposter stole the win!', 'They guessed the word.'], caught: ['The group wins!', 'The imposter guessed wrong.'], nobody: ['No imposter!', 'The group was right: nobody was bluffing.'], wrong0: ['No imposter!', 'The group accused someone, but everyone knew the word.'] }[o];
   return `
   <div class="hero"><img class="logo small" src="logo.webp" alt=""><h1>${head[0]}</h1><p class="sub">${head[1]}</p></div>
   ${wordCard(game.cat, game.word, game.p.m)}
   <h2 class="r-label">Scoreboard</h2>
-  <div class="group">${order.map((i, r) => `<div class="prow score"><span class="rank">${r + 1}</span>${av(i, 'badge')}<span class="pname">${esc(names[i])}${game.imposters.has(i) ? ' <small>imposter</small>' : ''}</span>${game.delta[i] ? `<span class="plus">+${game.delta[i]}</span>` : ''}<strong class="tot">${total(i)}</strong></div>`).join('')}</div>
+  <div class="group">${board().map((i, r) => `<div class="prow score"><span class="rank">${r + 1}</span>${av(i, 'badge')}<span class="pname">${esc(names[i])}${game.imposters.has(i) ? ' <small>imposter</small>' : ''}</span>${game.delta[i] ? `<span class="plus">+${game.delta[i]}</span>` : ''}<strong class="tot">${total(i)}</strong></div>`).join('')}</div>
+  <div class="actions"><button data-a="share-scores">${ICON.share} ${game.shared ? 'Copied' : 'Share scores'}</button><button data-a="history" data-from="score">Round history</button></div>
   <div class="grow"></div>
   <button class="primary" data-a="again">Play again</button><button data-a="home">Back to home</button><button class="sm" data-a="reset-scores">Reset scores</button>`;
+}
+
+// Every round played so far, newest first, plus who is ahead.
+function historyView() {
+  const h = [...S.history].reverse(), top = board()[0], lead = S.players.length && total(top) > 0 ? board().filter(i => total(i) === total(top)) : [];
+  return `
+  <div class="toolbar"><button class="sm" data-a="${view.from === 'score' ? 'score' : 'home'}">‹ Back</button><h2>Round history</h2><span></span></div>
+  ${lead.length ? `<div class="card center"><span class="sub">${lead.length > 1 ? 'Tied for the lead' : 'Winner of the night so far'}</span><h2>${lead.map(i => esc(S.players[i].name)).join(' & ')} · ${total(top)} pts</h2></div>` : ''}
+  ${h.length ? `<div class="group">${h.map((r, k) => `<div class="prow hist"><div><b>Round ${h.length - k}: ${esc(r.w)}</b><small class="sub" style="display:block">${esc(r.c)} · ${r.imps.length ? 'Imposter' + (r.imps.length > 1 ? 's' : '') + ': ' + esc(r.imps.join(', ')) : 'No imposter'}</small><small class="sub" style="display:block">${OUTCOME[r.o]}${r.pts.length ? ' · ' + r.pts.map(([n, p]) => `${esc(n)} +${p}`).join(', ') : ''}</small></div></div>`).join('')}</div>` : '<p class="sub center">No rounds yet.</p>'}`;
+}
+function shareText() {
+  const names = S.players.map(q => q.name), o = game.outcome;
+  return `Imposter: round result\n${OUTCOME[o]}. The word was ${game.word.word}.\n\nScoreboard\n` + board().map((i, r) => `${r + 1}. ${names[i]}: ${total(i)}${game.delta[i] ? ` (+${game.delta[i]})` : ''}`).join('\n');
 }
 
 // Scale each imposter name so it fills nearly the full width of its card (one line, wrapping only when very long).
@@ -362,7 +388,7 @@ function render() {
   const v = view.name;
   $app.innerHTML = v === 'home' ? home() : v === 'cats' ? cats(view.q) : v === 'editor' ? editor()
     : v === 'pass' ? pass() : v === 'discuss' ? discuss() : v === 'vote' ? vote() : v === 'steal' ? steal() : v === 'score' ? score()
-    : v === 'install' ? install() : v === 'credits' ? credits() : v === 'share' ? share() : v === 'join' ? join() : v === 'mycard' ? mycard() : v === 'jresult' ? jresult() : v === 'mismatch' ? mismatch() : result();
+    : v === 'history' ? historyView() : v === 'install' ? install() : v === 'credits' ? credits() : v === 'share' ? share() : v === 'join' ? join() : v === 'mycard' ? mycard() : v === 'jresult' ? jresult() : v === 'mismatch' ? mismatch() : result();
   fitNames();
   if (view.focus) { const el = document.getElementById(view.focus); el && el.focus(); view.focus = null; }
 }
@@ -387,9 +413,10 @@ $app.addEventListener('click', e => {
   switch (a) {
     case 'add-player': S.players.push({ id: S.nextId++, name: `Player ${S.players.length + 1}` }); break;
     case 'del-player': S.players.splice(i, 1); S.imposters = Math.min(S.imposters, maxImposters()); break;
-    case 'reset-players': return modal('This will reset all players. Are you sure?', 'Reset', () => { const d = defaults(); S.players = d.players; S.nextId = d.nextId; S.imposters = 1; S.scores = {}; save(); render(); });
+    case 'reset-players': return modal('This will reset all players. Are you sure?', 'Reset', () => { const d = defaults(); S.players = d.players; S.nextId = d.nextId; S.imposters = 1; S.scores = {}; S.history = []; save(); render(); });
     case 'imp-': S.imposters = Math.max(1, S.imposters - 1); break;
     case 'imp+': S.imposters = Math.min(maxImposters(), S.imposters + 1); break;
+    case 't-surprise': S.surprise = el.checked; break;
     case 't-first': S.cannotGoFirst = el.checked; break;
     case 't-cat': S.showCategory = el.checked; break;
     case 't-hint': S.showHint = el.checked; break;
@@ -417,12 +444,16 @@ $app.addEventListener('click', e => {
     case 'leave': return modal('If you leave now, the round will be interrupted.', 'Leave', () => go({ name: 'home' }));
     case 'to-vote': game.votes = new Set(); return go({ name: 'vote' });
     case 'back-discuss': return go({ name: 'discuss' });
-    case 'vote': { const v = game.votes; v.has(i) ? v.delete(i) : (v.size < nImp() && v.add(i)); buzz(10); return render(); }
+    case 'vote': { const v = game.votes; game.none = false; v.has(i) ? v.delete(i) : ((game.sur || v.size < nImp()) && v.add(i)); buzz(10); return render(); }
+    case 'vote-none': game.none = !game.none; if (game.none) game.votes.clear(); buzz(10); return render();
+    case 'history': return go({ name: 'history', from: el.dataset.from || 'home' });
+    case 'share-scores': { const text = shareText(); if (navigator.share) { navigator.share({ title: 'Imposter', text }).catch(() => {}); return; }
+      navigator.clipboard.writeText(text).then(() => { game.shared = true; render(); }, () => {}); return; }
     case 'result': buzz([30, 40, 30]); return go({ name: 'result' });
     case 'to-steal': return go({ name: 'steal' });
     case 'guess': game.guess = el.dataset.ok === '1'; return go({ name: 'score' });
     case 'score': return go({ name: 'score' });
-    case 'reset-scores': return modal('Reset all scores to 0?', 'Reset', () => { S.scores = {}; save(); render(); });
+    case 'reset-scores': return modal('Reset all scores and round history?', 'Reset', () => { S.scores = {}; S.history = []; save(); render(); });
     case 'again': return startGame();
     case 'show-qr': game.qrShown = true; return go({ name: 'share', p: game.p, link: gameLink(game.p), copied: false });
     case 'back-pass': return go({ name: 'pass' });

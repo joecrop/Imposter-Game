@@ -122,3 +122,5 @@ img.av.side{position:absolute;left:0;top:50%;transform:translateY(-50%);width:64
 h2.r-label{margin:4px 0 -6px;font-size:15px}
 /* keep scrolling content from showing under the iPhone status bar when installed */
 body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:5;pointer-events:none}
+
+.prow.hist{align-items:flex-start;cursor:default}.prow.hist small{font-size:13px;line-height:1.35}
